@@ -1,11 +1,12 @@
 /* BPCO OOH*PRODUCTION — service worker
- * 목적: Android Chrome '앱 설치' 요건 충족 + 오프라인 시 마지막 화면 표시.
+ * 목적: Android Chrome '앱 설치' 요건 충족 + 오프라인 시 마지막 화면 표시 + 웹 푸시 알림 표시.
  * 원칙:
  *   - same-origin GET 요청만 다룬다. Supabase(실시간 DB)·CDN·API 요청은 절대 가로채지 않는다.
  *   - network-first: 항상 네트워크를 먼저 시도해 코드 수정이 즉시 반영된다.
  *     네트워크가 실패했을 때만 캐시로 대체한다.
  */
-var CACHE = 'bpco-shell-v2';
+var CACHE = 'bpco-shell-v3';
+var DEFAULT_TITLE = 'BPCO OOH*PRODUCTION';
 
 self.addEventListener('install', function () {
   self.skipWaiting();
@@ -48,5 +49,49 @@ self.addEventListener('fetch', function (event) {
       if (cached) return cached;
       throw e;
     }
+  })());
+});
+
+/* ---------------- 웹 푸시 수신 ---------------- */
+self.addEventListener('push', function (event) {
+  var data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch (e) {
+    try { data = { title: DEFAULT_TITLE, body: event.data ? event.data.text() : '' }; } catch (e2) { data = {}; }
+  }
+  var title = data.title || DEFAULT_TITLE;
+  var options = {
+    body: data.body || '',
+    icon: data.icon || './icon-192.png',
+    badge: './icon-192.png',
+    tag: data.tag || 'bpco1',
+    renotify: true,
+    requireInteraction: false,
+    data: { url: data.url || './', at: data.at || new Date().toISOString() },
+    vibrate: [80, 40, 80]
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+/* ---------------- 알림 클릭 → 앱 열기/포커스 ---------------- */
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  var rel = (event.notification.data && event.notification.data.url) || './';
+  var target;
+  try { target = new URL(rel, self.registration.scope).href; } catch (e) { target = self.registration.scope; }
+
+  event.waitUntil((async function () {
+    var list = [];
+    try { list = await clients.matchAll({ type: 'window', includeUncontrolled: true }); } catch (e) {}
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      if (c.url.indexOf(self.registration.scope) === 0) {
+        try { await c.focus(); } catch (e) {}
+        try { if ('navigate' in c) await c.navigate(target); } catch (e) {}
+        return;
+      }
+    }
+    try { await clients.openWindow(target); } catch (e) {}
   })());
 });

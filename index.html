@@ -978,6 +978,56 @@ body[data-role="video"] .tab-cta{display:none!important}
   body[data-role="video"] .tabbar-inner{grid-template-columns:1fr 1fr}
 }
 
+/* ============================================================
+   v3 — 앱·웹 푸시 알림 (헤더 벨 · 배너 · 상단 토스트 · 설정 모달)
+   ============================================================ */
+.notif-btn{display:inline-flex;align-items:center;gap:5px;position:relative}
+.notif-btn .bell{font-size:12px;line-height:1}
+.notif-btn.is-off .bell{filter:grayscale(1);opacity:.5}
+.notif-btn.is-on{border-color:var(--ok);color:var(--ok)}
+.notif-badge{
+  position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;
+  background:var(--danger);color:#fff;font-size:9.5px;font-weight:800;line-height:16px;text-align:center;
+  box-shadow:0 0 0 2px #fff;
+}
+.notif-btn.pulse{animation:bellPulse .9s 2}
+@keyframes bellPulse{0%,100%{transform:none}30%{transform:scale(1.14) rotate(-8deg)}62%{transform:scale(1.06) rotate(6deg)}}
+.notif-banner{
+  display:flex;gap:12px;align-items:center;justify-content:space-between;
+  margin:0 0 18px;padding:12px 14px;border:1px solid #C7D5FF;background:#F2F6FF;border-radius:var(--r);
+}
+.notif-banner[hidden]{display:none}
+.notif-banner .nb-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.notif-banner b{font-size:12.5px}
+.notif-banner span{font-size:11px;color:var(--muted)}
+.notif-banner .nb-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.push-toast{
+  position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));z-index:80;
+  transform:translate(-50%,-160%);opacity:0;pointer-events:none;
+  width:min(520px,92vw);background:var(--ink);color:#fff;border-radius:var(--r);
+  padding:11px 14px;display:flex;gap:10px;align-items:flex-start;cursor:pointer;
+  box-shadow:0 12px 34px rgba(12,14,18,.3);transition:transform .28s cubic-bezier(.2,.8,.3,1),opacity .2s;
+}
+.push-toast.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.push-toast .pt-icon{font-size:14px;line-height:1.25}
+.push-toast b{display:block;font-size:12.5px;font-weight:800}
+.push-toast span{display:block;font-size:11px;color:#C9CDD6;margin-top:2px}
+.notif-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line-faint);font-size:12px}
+.notif-row:last-of-type{border-bottom:0}
+.notif-row .k{color:var(--muted);font-weight:700}
+.notif-row .v{font-weight:800;text-align:right}
+.notif-state{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:12px}
+.notif-state i{width:7px;height:7px;border-radius:50%;background:var(--muted-2);display:inline-block}
+.notif-state.on i{background:var(--ok)}
+.notif-state.blocked i{background:var(--danger)}
+.notif-ios{margin-top:12px;padding:10px 12px;border:1px solid #FFE0A3;background:#FFF8E8;font-size:11.5px;line-height:1.6;border-radius:var(--r)}
+.notif-help{font-size:11px;color:var(--muted);line-height:1.65;margin-top:10px}
+.notif-help b{color:var(--ink-2)}
+@media (max-width:640px){
+  .notif-btn .notif-label{display:none}
+  .notif-banner{align-items:flex-start}
+  .notif-banner .nb-actions{flex-direction:column-reverse;align-items:flex-end}
+}
 </style>
 </head>
 <body data-view="list" class="auth-lock">
@@ -1024,6 +1074,7 @@ body[data-role="video"] .tab-cta{display:none!important}
         <span class="sync-note" id="syncNote"><i></i><span class="lbl">연결 중…</span></span>
         <button class="header-mini" type="button" data-act="refresh" aria-label="새로고침" title="새로고침">↻</button>
         <button class="header-mini teamlinks-btn" type="button" data-act="team-links" aria-label="팀 링크" title="팀 링크">팀 링크</button>
+        <button class="header-mini notif-btn is-off" id="notifyBtn" type="button" data-act="notif-open" aria-label="알림 설정" title="알림 설정"><span class="bell" aria-hidden="true">🔔</span><span class="notif-label">알림</span><span class="notif-badge" id="notifBadge" hidden>0</span></button>
         <button class="role-badge role-ooh" id="roleBadge" type="button" data-act="team-links" aria-label="역할 · 팀 링크" title="역할 · 팀 링크"><span class="rd"></span>OOH팀</button>
         <button class="header-mini" id="roleSwitchBtn" type="button" data-act="lock" aria-label="역할 전환" title="역할 전환" hidden>역할 전환</button>
         <span class="header-date num" id="headerDate">2026.11.25</span>
@@ -1034,6 +1085,17 @@ body[data-role="video"] .tab-cta{display:none!important}
 </header>
 
 <main class="shell">
+
+  <section class="notif-banner" id="notifBanner" hidden aria-label="알림 켜기 안내">
+    <div class="nb-copy">
+      <b>🔔 알림을 켜면 승인 요청을 놓치지 않습니다</b>
+      <span id="notifBannerSub">이 기기로 새 요청·승인 소식을 바로 받아보세요.</span>
+    </div>
+    <div class="nb-actions">
+      <button class="btn btn-sm btn-primary" type="button" data-act="notif-enable">알림 켜기</button>
+      <button class="icon-btn" type="button" data-act="notif-dismiss" aria-label="알림 안내 닫기">✕</button>
+    </div>
+  </section>
 
   <section class="hero" aria-label="BPCO 소개">
     <div class="hero-star" aria-hidden="true">*</div>
@@ -1144,6 +1206,7 @@ body[data-role="video"] .tab-cta{display:none!important}
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="push-toast" id="pushToast" role="status" aria-live="polite"></div>
 
 <noscript><div style="padding:24px;background:#fff">이 프로토타입은 JavaScript가 필요합니다.</div></noscript>
 
@@ -1532,6 +1595,7 @@ function fetchAll(quiet){
     if(state.seq < maxSeq(state.requests)) state.seq = maxSeq(state.requests);
     setSyncNote();
     render();
+    applyDeepLink();
   });
 }
 
@@ -1569,7 +1633,8 @@ function queueReload(){
 function subscribeRealtime(s){
   if(!s || s.__bpcoChannel) return;
   s.__bpcoChannel = s.channel('bpco-ooh-requests')
-    .on('postgres_changes', {event:'*', schema:'public', table:'requests'}, function(){
+    .on('postgres_changes', {event:'*', schema:'public', table:'requests'}, function(payload){
+      onRealtimeEvent(payload);
       queueReload();
     })
     .subscribe(function(status){
@@ -1672,6 +1737,7 @@ function applyRole(role){
   var sw = document.getElementById('roleSwitchBtn');
   if(sw) sw.hidden = false;
   setRoleInUrl(role);
+  syncPushRole();
   var ta = document.getElementById('tabCta');
   if(ta) ta.hidden = !canCreate();
   var hint = document.getElementById('roleHint');
@@ -2942,6 +3008,14 @@ function submitRequest(form, edit){
     persist(edit, false);
     render();
     toast(wasRejected ? '수정 후 재상신되었습니다 · 팀장 승인 대기' : '요청서가 수정되었습니다');
+    if(wasRejected){
+      notifyRole('lead', {
+        title: '[BPCO 재상신] ' + edit.part + ' · ' + edit.advertiser + ' — 팀장 1차 승인 대기',
+        body: edit.code + ' · 반려 사유를 반영해 재상신했습니다.',
+        url: '?team=lead#' + edit.code,
+        tag: 'bpco:' + edit.code
+      });
+    }
     return true;
   }
 
@@ -2988,6 +3062,12 @@ function submitRequest(form, edit){
   persist(r, true);
   render();
   toast('요청이 등록되었습니다 · 팀장 승인 대기');
+  notifyRole('lead', {
+    title: '[BPCO 촬영요청] ' + part + ' · ' + advertiser + ' — 팀장 1차 승인 대기',
+    body: r.code + ' · 캠페인 ' + fmtRange(r.campaignStart, r.campaignEnd) + ' · 영상팀 최종 승인 전 팀장 승인이 필요합니다.',
+    url: '?team=lead#' + r.code,
+    tag: 'bpco:' + r.code
+  });
   return true;
 }
 
@@ -3034,6 +3114,12 @@ function openLeadApprove(code){
       });
       persist(r); render();
       toast('1차 승인 완료 · 영상팀 최종 승인 대기');
+      notifyRole('video', {
+        title: '[BPCO 촬영요청] ' + r.part + ' · ' + r.advertiser + ' — 영상팀 최종 승인 대기',
+        body: r.code + ' · 팀장 1차 승인 완료 · 영상팀 최종 승인을 기다립니다.',
+        url: '?team=video#' + r.code,
+        tag: 'bpco:' + r.code
+      });
       return true;
     }
   });
@@ -3079,6 +3165,12 @@ function openReject(code){
       });
       persist(r); render();
       toast('반려되었습니다 · OOH팀 수정 대기');
+      notifyRole('ooh', {
+        title: '[BPCO 반려] ' + r.part + ' · ' + r.advertiser + ' — ' + (st === 1 ? '팀장 1차 반려' : '영상팀 최종 반려'),
+        body: r.code + ' · 사유: ' + reason,
+        url: '?team=ooh#' + r.code,
+        tag: 'bpco:' + r.code
+      });
       return true;
     }
   });
@@ -3150,6 +3242,12 @@ function openFinal(code){
       });
       persist(r); render();
       toast('최종 승인 완료 · 촬영 예정으로 확정되었습니다');
+      notifyRole('ooh', {
+        title: '[BPCO 최종승인] ' + r.part + ' · ' + r.advertiser + ' — 촬영 예정 확정',
+        body: r.code + ' · 촬영일 ' + (r.shootDate || '미정') + ' · 영상팀 최종 승인 완료',
+        url: '?team=ooh#' + r.code,
+        tag: 'bpco:' + r.code
+      });
       return true;
     }
   });
@@ -3546,6 +3644,7 @@ function render(){
   renderFilters();
   renderList();
   renderCalendar();
+  updateNotifBadge();
   if(state.openId && !getReq(state.openId)) closeDrawer();
   if(state.openId){
     var ae = document.activeElement;
@@ -3612,6 +3711,11 @@ document.addEventListener('click', function(ev){
     paintFormImage(); return;
   }
   if(act === 'team-links'){ openTeamLinks(); return; }
+  if(act === 'notif-open'){ openNotifSettings(); return; }
+  if(act === 'notif-enable'){ enablePush().then(function(){ if(!elOverlay.hidden) openNotifSettings(); }); return; }
+  if(act === 'notif-disable'){ disablePush().then(function(){ if(!elOverlay.hidden) openNotifSettings(); }); return; }
+  if(act === 'notif-test'){ sendTestPush(); return; }
+  if(act === 'notif-dismiss'){ dismissNotifBanner(); return; }
   if(act === 'copy-link'){
     var link = actEl.getAttribute('data-link');
     copyText(link).then(function(ok){
@@ -3654,6 +3758,357 @@ elModalBody.addEventListener('input', clearErrs);
 elModalBody.addEventListener('change', clearErrs);
 
 /* ------------------------------------------------------------------
+   16b. 웹 푸시 알림 (VAPID · 구독 · 테스트 · 역할별 발송)
+------------------------------------------------------------------ */
+var PUSH_API = 'https://bpco1-push.toa0903.workers.dev';
+var PUSH_PWD = { ooh:'0815', lead:'0816', video:'0817' };
+var NOTIF_DISMISS_KEY = 'bpco.notif.dismiss.v1';
+var pushState = {
+  supported: false, permission: 'default', subscribed: false, endpoint: '',
+  busy: false, err: '', vapidKey: '', lastAt: 0
+};
+
+/* 알림을 못 켰던 이유를 배너에서 숨겼는지 (역할별) */
+function notifDismissed(){
+  try{ return localStorage.getItem(NOTIF_DISMISS_KEY) === String(state.role || ''); }catch(e){ return false; }
+}
+function dismissNotifBanner(){
+  try{ localStorage.setItem(NOTIF_DISMISS_KEY, String(state.role || '')); }catch(e){}
+  updateNotifBanner();
+}
+
+function pushSupported(){
+  return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+}
+function isIosDevice(){
+  var ua = navigator.userAgent || '';
+  return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+function isStandaloneApp(){
+  try{
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  }catch(e){ return false; }
+}
+function b64uToBytes(str){
+  var s = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+  while(s.length % 4) s += '=';
+  var bin = atob(s);
+  var out = new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function notifRoleCopy(role){
+  if(role === 'lead')  return '새 촬영 요청 · 반려 후 재상신';
+  if(role === 'video') return '팀장 1차 승인 완료 건';
+  if(role === 'ooh')   return '최종 승인 · 반려 결과';
+  return '역할을 선택하면 정해집니다';
+}
+function pendingCountForRole(role){
+  if(!role) return 0;
+  var n = 0;
+  state.requests.forEach(function(r){
+    if(role === 'lead'  && r.status === '승인 대기' && stageOf(r) <= 1) n++;
+    else if(role === 'video' && r.status === '승인 대기' && stageOf(r) >= 2) n++;
+    else if(role === 'ooh' && r.status === '반려') n++;
+  });
+  return n;
+}
+function updateNotifBadge(){
+  var badge = document.getElementById('notifBadge');
+  var btn = document.getElementById('notifyBtn');
+  var n = pendingCountForRole(state.role);
+  if(badge){
+    if(n > 0){ badge.hidden = false; badge.textContent = n > 99 ? '99+' : String(n); }
+    else { badge.hidden = true; badge.textContent = '0'; }
+  }
+  if(btn){
+    btn.classList.toggle('is-on', !!pushState.subscribed);
+    btn.classList.toggle('is-off', !pushState.subscribed);
+    btn.title = pushState.subscribed ? '알림 켜짐 · 설정' : '알림 꺼짐 · 설정';
+    btn.setAttribute('aria-label', (pushState.subscribed ? '알림 켜짐' : '알림 꺼짐') + ' · 설정');
+  }
+  updateNotifBanner();
+}
+function updateNotifBanner(){
+  var el = document.getElementById('notifBanner');
+  if(!el) return;
+  var show = !!state.role && pushSupported() && !pushState.subscribed &&
+             pushState.permission !== 'denied' && !notifDismissed();
+  el.hidden = !show;
+  var sub = document.getElementById('notifBannerSub');
+  if(sub) sub.textContent = (state.role ? notifRoleCopy(state.role) : '새 요청·승인 소식') + '을 이 기기로 바로 받아보세요.';
+}
+
+/* 화면 상단 인앱 토스트 (앱이 열려 있을 때 즉시 표시) */
+function inAppNotify(title, sub, code){
+  var el = document.getElementById('pushToast');
+  if(!el) return;
+  el.innerHTML = '<span class="pt-icon" aria-hidden="true">🔔</span><div style="min-width:0"><b>'+esc(title)+'</b><span>'+esc(sub)+'</span></div>';
+  el.setAttribute('data-code', code || '');
+  el.classList.add('show');
+  clearTimeout(inAppNotify._t);
+  inAppNotify._t = setTimeout(function(){ el.classList.remove('show'); }, 6500);
+  var btn = document.getElementById('notifyBtn');
+  if(btn){ btn.classList.remove('pulse'); void btn.offsetWidth; btn.classList.add('pulse'); }
+  updateNotifBadge();
+}
+
+function withSwReady(){
+  return new Promise(function(resolve, reject){
+    if(!('serviceWorker' in navigator)) return reject(new Error('서비스 워커 미지원'));
+    var done = false;
+    var t = setTimeout(function(){ if(!done){ done = true; reject(new Error('서비스 워커 준비 지연')); } }, 6000);
+    navigator.serviceWorker.ready.then(function(reg){ if(!done){ done = true; clearTimeout(t); resolve(reg); } });
+  });
+}
+
+function refreshPushState(){
+  pushState.supported = pushSupported();
+  pushState.permission = pushState.supported ? Notification.permission : 'unsupported';
+  updateNotifBadge();
+  if(!pushState.supported) return Promise.resolve(pushState);
+  return withSwReady().then(function(reg){
+    return reg.pushManager.getSubscription();
+  }).then(function(sub){
+    pushState.subscribed = !!sub;
+    pushState.endpoint = sub ? sub.endpoint : '';
+    pushState.lastAt = Date.now();
+    updateNotifBadge();
+    return pushState;
+  }).catch(function(){
+    pushState.subscribed = false;
+    updateNotifBadge();
+    return pushState;
+  });
+}
+
+function fetchVapidKey(){
+  if(pushState.vapidKey) return Promise.resolve(pushState.vapidKey);
+  return fetch(PUSH_API + '/vapid-public-key').then(function(r){ return r.json(); }).then(function(d){
+    if(!d || !d.key) throw new Error('VAPID 키를 받지 못했습니다');
+    pushState.vapidKey = d.key;
+    return d.key;
+  });
+}
+
+function postPush(path, body){
+  var key = PUSH_PWD[state.role] || '';
+  return fetch(PUSH_API + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-bpco-key': key },
+    body: JSON.stringify(body || {})
+  }).then(function(r){
+    return r.json().then(function(d){ return d || {}; }, function(){ return {}; });
+  });
+}
+
+function enablePush(){
+  if(pushState.busy) return Promise.resolve(false);
+  if(!state.role){ toast('역할을 선택한 뒤 알림을 켤 수 있습니다'); return Promise.resolve(false); }
+  if(!pushSupported()){
+    toast(isIosDevice() && !isStandaloneApp()
+      ? '아이폰은 홈 화면에 추가한 앱에서 알림을 켤 수 있어요'
+      : '이 브라우저는 푸시 알림을 지원하지 않습니다');
+    return Promise.resolve(false);
+  }
+  pushState.busy = true; pushState.err = '';
+  updateNotifBadge();
+  return Notification.requestPermission().then(function(perm){
+    pushState.permission = perm;
+    if(perm !== 'granted') throw new Error(perm === 'denied' ? '브라우저에서 알림이 차단되어 있습니다' : '알림 권한이 허용되지 않았습니다');
+    return Promise.all([fetchVapidKey(), withSwReady()]);
+  }).then(function(res){
+    var key = res[0], reg = res[1];
+    return reg.pushManager.getSubscription().then(function(existing){
+      if(existing) return existing;
+      return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(key) });
+    });
+  }).then(function(sub){
+    return postPush('/subscribe', { role: state.role, subscription: sub.toJSON() }).then(function(d){
+      if(!d || d.ok === false) throw new Error(d && d.error ? d.error : '구독 저장 실패');
+      pushState.subscribed = true;
+      pushState.endpoint = sub.endpoint;
+      pushState.busy = false;
+      updateNotifBadge();
+      toast('알림을 켰습니다 · ' + ROLES[state.role].label + ' 기기로 등록되었습니다');
+      return true;
+    });
+  }).catch(function(e){
+    pushState.busy = false;
+    pushState.err = (e && e.message) || String(e);
+    updateNotifBadge();
+    toast('알림을 켜지 못했습니다 · ' + pushState.err);
+    return false;
+  });
+}
+
+function disablePush(){
+  if(!pushSupported()) return Promise.resolve(false);
+  return withSwReady().then(function(reg){
+    return reg.pushManager.getSubscription();
+  }).then(function(sub){
+    if(!sub){ pushState.subscribed = false; updateNotifBadge(); return true; }
+    return postPush('/unsubscribe', { role: state.role, endpoint: sub.endpoint }).then(function(){
+      return sub.unsubscribe();
+    }).then(function(){
+      pushState.subscribed = false; pushState.endpoint = '';
+      try{ localStorage.setItem(NOTIF_DISMISS_KEY, String(state.role || '')); }catch(e){}
+      updateNotifBadge();
+      toast('이 기기의 알림을 껐습니다');
+      return true;
+    });
+  }).catch(function(e){
+    toast('알림을 끄지 못했습니다 · ' + ((e && e.message) || ''));
+    return false;
+  });
+}
+
+function sendTestPush(){
+  if(!pushSupported()){ toast('이 브라우저는 푸시 알림을 지원하지 않습니다'); return Promise.resolve(false); }
+  return withSwReady().then(function(reg){
+    return reg.pushManager.getSubscription();
+  }).then(function(sub){
+    if(!sub) throw new Error('먼저 알림을 켜 주세요');
+    return postPush('/test', { role: state.role, subscription: sub.toJSON() }).then(function(d){
+      if(d && d.ok) toast('테스트 알림을 보냈습니다 · 곧 도착합니다');
+      else toast('테스트 알림 실패 · ' + ((d && (d.error || (d.results && d.results[0] && d.results[0].status))) || '응답 없음'));
+      return !!(d && d.ok);
+    });
+  }).catch(function(e){
+    toast('테스트 알림 실패 · ' + ((e && e.message) || ''));
+    return false;
+  });
+}
+
+/* 역할 전환 시 이 기기 구독의 역할을 함께 옮긴다 */
+function syncPushRole(){
+  if(!pushSupported() || pushState.permission !== 'granted') { updateNotifBadge(); return; }
+  withSwReady().then(function(reg){
+    return reg.pushManager.getSubscription();
+  }).then(function(sub){
+    if(!sub || !state.role) { updateNotifBadge(); return; }
+    pushState.subscribed = true;
+    pushState.endpoint = sub.endpoint;
+    updateNotifBadge();
+    postPush('/subscribe', { role: state.role, subscription: sub.toJSON() }).catch(function(){});
+  }).catch(function(){ updateNotifBadge(); });
+}
+
+function notifyRole(role, payload){
+  if(!role || !PUSH_PWD[state.role]) return;
+  postPush('/notify', {
+    role: role,
+    title: payload.title,
+    body: payload.body || '',
+    url: payload.url || ('?team=' + role),
+    tag: payload.tag || 'bpco1'
+  }).then(function(d){
+    if(d && d.sent) console.log('[push] ' + role + ' ' + d.sent + '건 발송');
+  }).catch(function(e){
+    console.warn('[push] ' + role + ' 알림 실패 · ' + ((e && e.message) || e));
+  });
+}
+
+function openNotifSettings(){
+  var supported = pushSupported();
+  var perm = supported ? (Notification.permission || 'default') : 'unsupported';
+  var permText = perm === 'granted' ? '허용됨' : perm === 'denied' ? '차단됨' : perm === 'default' ? '아직 묻지 않음' : '지원 안 함';
+  var permCls = perm === 'granted' ? 'on' : perm === 'denied' ? 'blocked' : '';
+  var ios = isIosDevice() && !isStandaloneApp();
+  var note = '';
+  if(ios){
+    note = '<div class="notif-ios"><b>아이폰은 Safari 공유 → 홈 화면에 추가한 앱에서 열어야 푸시 알림을 켤 수 있어요.</b><br>지금은 일반 브라우저 탭입니다. 하단 공유 버튼 → ‘홈 화면에 추가’ 후, 홈 화면의 BPCO 아이콘으로 열어 주세요.</div>';
+  } else if(isIosDevice() && isStandaloneApp() && !supported){
+    note = '<div class="notif-ios">아이폰은 iOS 16.4 이상에서 홈 화면 앱 푸시를 지원합니다. 설정 → 일반 → 소프트웨어 업데이트를 확인해 주세요.</div>';
+  } else if(!supported){
+    note = '<div class="notif-ios">이 브라우저는 웹 푸시를 지원하지 않습니다. 최신 Chrome·Safari·Edge에서 열어 주세요.</div>';
+  } else if(perm === 'denied'){
+    note = '<div class="notif-ios">브라우저에서 알림이 차단되어 있습니다. 주소창 왼쪽 자물쇠(사이트 설정) → 알림 → 허용으로 바꾼 뒤 새로고침해 주세요.</div>';
+  }
+
+  var foot = '';
+  if(supported){
+    if(pushState.subscribed){
+      foot = '<span class="foot-note">테스트 알림은 이 기기로 1건 발송됩니다</span>'
+        + '<button class="btn btn-ghost" type="button" data-act="notif-disable">알림 끄기</button>'
+        + '<button class="btn btn-primary" type="button" data-act="notif-test">테스트 알림 보내기</button>';
+    } else {
+      foot = '<span class="foot-note">' + esc(state.role ? ROLES[state.role].label : '') + ' 기기로 등록됩니다</span>'
+        + '<button class="btn btn-ghost" type="button" data-act="modal-close">닫기</button>'
+        + '<button class="btn btn-primary" type="button" data-act="notif-enable">알림 켜기</button>';
+    }
+  } else {
+    foot = '<span class="foot-note">현재 브라우저에서는 사용할 수 없습니다</span>'
+      + '<button class="btn btn-primary" type="button" data-act="modal-close">확인</button>';
+  }
+
+  openModal({
+    eyebrow: 'PUSH NOTIFICATIONS',
+    title: '🔔 알림 설정',
+    sub: (state.role ? ROLES[state.role].label : '로그인 전') + ' · 이 기기',
+    body:
+      '<div class="notif-row"><span class="k">받는 알림</span><span class="v">' + esc(notifRoleCopy(state.role)) + '</span></div>'
+      + '<div class="notif-row"><span class="k">이 기기 알림</span><span class="v"><span class="notif-state ' + (pushState.subscribed ? 'on' : '') + '"><i></i>' + (pushState.subscribed ? '켜짐' : '꺼짐') + '</span></span></div>'
+      + '<div class="notif-row"><span class="k">브라우저 권한</span><span class="v"><span class="notif-state ' + permCls + '"><i></i>' + permText + '</span></span></div>'
+      + (pushState.subscribed ? '<div class="notif-row"><span class="k">대기 중인 건</span><span class="v num">' + pendingCountForRole(state.role) + '건</span></div>' : '')
+      + note
+      + '<p class="notif-help"><b>알림이 오는 순간</b><br>· OOH팀 요청 등록·재상신 → 팀장<br>· 팀장 1차 승인 → 영상팀<br>· 영상팀 최종 승인·반려 → OOH팀<br>앱이 열려 있으면 상단 토스트와 🔔 배지로도 바로 알려드립니다.</p>',
+    foot: foot
+  });
+}
+
+/* Supabase Realtime 변화 → 화면 상단 토스트 */
+function onRealtimeEvent(p){
+  try{
+    if(!state.role || !p) return;
+    var row = p.new;
+    if(!row || !row.code) return;
+    var rec = rowToReq(row);
+    var prev = getReq(row.code);
+    var tag = rec.part + ' · ' + rec.advertiser;
+    if(p.eventType === 'INSERT'){
+      inAppNotify('새 촬영 요청 · ' + tag, state.role === 'lead' ? '팀장 1차 승인 대기' : '등록됨 · 팀장 1차 승인 대기', rec.code);
+      return;
+    }
+    if(p.eventType !== 'UPDATE') return;
+    var prevStage = prev ? stageOf(prev) : 0;
+    var newStage = stageOf(rec);
+    var wasRejected = prev && prev.status === '반려';
+    if(rec.status === '반려' && (!prev || prev.status !== '반려')){
+      var rej = (rec.meta && rec.meta.rejected) || {};
+      inAppNotify('요청 반려 · ' + tag, (rej.by || '') + ' 반려 · ' + (rej.reason || '사유를 확인해 주세요'), rec.code);
+      return;
+    }
+    if(wasRejected && rec.status === '승인 대기'){
+      inAppNotify('재상신 · ' + tag, '팀장 1차 승인 대기', rec.code);
+      return;
+    }
+    if(newStage === 2 && prevStage <= 1){
+      inAppNotify('팀장 1차 승인 · ' + tag, '영상팀 최종 승인 대기', rec.code);
+      return;
+    }
+    if(newStage >= 3 && prevStage < 3 && rec.status === '촬영 예정'){
+      inAppNotify('최종 승인 완료 · ' + tag, '촬영 예정으로 확정', rec.code);
+    }
+  }catch(e){}
+}
+
+/* 알림 링크로 열린 경우 해당 요청 상세를 바로 연다 (?team=lead#BP-2026-0001) */
+var pendingDeepLink = (function(){
+  try{
+    var h = decodeURIComponent(String(location.hash || '').replace(/^#/, ''));
+    if(!h) return '';
+    if(/^(ooh|lead|video)$/i.test(h)) return '';
+    return h;
+  }catch(e){ return ''; }
+})();
+function applyDeepLink(){
+  if(!pendingDeepLink) return;
+  var r = getReq(pendingDeepLink);
+  if(r){ pendingDeepLink = ''; openDrawer(r.code); }
+}
+
+/* ------------------------------------------------------------------
    17. boot
 ------------------------------------------------------------------ */
 function boot(){
@@ -3679,6 +4134,13 @@ function boot(){
     showLock();
   }
   setSyncNote();
+  refreshPushState();
+  var pt = document.getElementById('pushToast');
+  if(pt) pt.addEventListener('click', function(){
+    var code = pt.getAttribute('data-code');
+    pt.classList.remove('show');
+    if(code && getReq(code)) openDrawer(code);
+  });
 }
 boot();
 
@@ -3705,7 +4167,17 @@ window.__bpco = {
   form: openRequestSheet,
   setCalView: setCalView,
   stageOf: stageOf,
-  stageKeyOf: stageKeyOf
+  stageKeyOf: stageKeyOf,
+  push: {
+    state: pushState,
+    settings: openNotifSettings,
+    enable: enablePush,
+    disable: disablePush,
+    test: sendTestPush,
+    refresh: refreshPushState,
+    notify: notifyRole,
+    supported: pushSupported
+  }
 };
 
 })();
