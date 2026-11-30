@@ -337,6 +337,13 @@ async def main():
 
         await browser.close()
 
+    # ---- post-clean test rows (keep BPCO-26-001) ----
+    rows = rest("/rest/v1/requests?select=code")
+    extra = [r["code"] for r in rows if r["code"] != "BPCO-26-001"]
+    if extra:
+        rest("/rest/v1/requests?code=in.(" + ",".join(extra) + ")", method="DELETE")
+    print("POST-CLEAN rows:", json.dumps(rest("/rest/v1/requests?select=code,advertiser"), ensure_ascii=False))
+
     print("PROBLEMS", json.dumps(problems, ensure_ascii=False)[:2500])
     print("CODES", code_a, code_b)
 

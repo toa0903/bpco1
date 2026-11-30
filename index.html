@@ -1692,6 +1692,7 @@ function unlock(role){
 function lockNow(){
   sessionOK = false;
   state.role = null;
+  state.lockRoleChoice = null;
   document.body.removeAttribute('data-role');
   try{
     localStorage.removeItem(AUTH_KEY);
