@@ -715,6 +715,269 @@ body.auth-lock .overlay{display:none!important}
   .header-date{display:none}
   .sync-note .lbl-long{display:none}
 }
+/* ============================================================
+   v2 — 역할별 접속 · 3단계 결재선 · 일정표 칩 · 타임테이블
+   ============================================================ */
+:root{
+  --c-swish:#0F6A73; --bg-swish:#DCF0F2;
+  --c-lead:#8A4B00;  --bg-lead:#FFEFD6;
+}
+
+/* ---------- 역할 배지 · 역할 탭 ---------- */
+.role-badge{
+  display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ink);
+  background:#fff;padding:4px 9px;font-size:11px;font-weight:800;cursor:pointer;
+  border-radius:var(--r);min-height:28px;line-height:1;white-space:nowrap;
+}
+.role-badge:hover{background:#F5F6F7}
+.role-badge .rd,.trole .rd{width:7px;height:7px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.role-ooh .rd{background:var(--blue)}
+.role-lead .rd{background:#C77A00}
+.role-video .rd{background:var(--ok)}
+.role-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:18px}
+.role-tab{
+  border:1px solid var(--line);background:#fff;padding:11px 4px 9px;font-size:12.5px;
+  font-weight:800;cursor:pointer;text-align:center;line-height:1.15;border-radius:var(--r);
+  transition:all .14s;color:var(--ink-2);
+}
+.role-tab small{display:block;font-size:8.5px;font-weight:700;color:var(--muted-2);letter-spacing:.03em;margin-top:3px}
+.role-tab:hover{border-color:var(--ink)}
+.role-tab[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.role-tab[aria-pressed="true"] small{color:#B9BDC6}
+.role-hint{font-size:10.5px;color:var(--muted);margin-top:10px;line-height:1.5}
+
+/* ---------- 요약 6칸 ---------- */
+.summary{grid-template-columns:repeat(6,1fr)}
+
+/* ---------- 배지 ---------- */
+.pill.st-reject{background:#FBE9E7;color:var(--danger);border-color:#F1C7C3}
+.badge-reject{
+  font-size:9.5px;font-weight:800;letter-spacing:.03em;padding:3px 6px;
+  background:#FBE9E7;color:var(--danger);border:1px solid #F1C7C3;
+}
+.badge-img{
+  font-size:9.5px;font-weight:800;letter-spacing:.03em;padding:3px 6px;
+  background:#EAF3FF;color:var(--blue-ink);border:1px solid #C7D5FF;
+}
+
+/* ---------- 결재선 스테퍼 ---------- */
+.stepper{display:flex;gap:0;margin-top:14px;padding-top:13px;border-top:1px solid var(--line-faint)}
+.stepper .stp{flex:1 1 0;min-width:0;padding-right:9px}
+.stepper .stp:last-child{padding-right:0}
+.stepper .stp .bar{display:block;height:4px;background:#E1E4E8;border-radius:2px}
+.stepper .stp.done .bar{background:var(--blue)}
+.stepper .stp.current .bar{background:linear-gradient(90deg,var(--blue) 55%,#E1E4E8 55%)}
+.stepper .stp.rejected .bar{background:var(--danger)}
+.stepper .stp .lb{
+  display:block;font-size:9px;font-weight:800;letter-spacing:-.01em;margin-top:6px;
+  color:var(--muted-2);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.stepper .stp.done .lb{color:var(--ink)}
+.stepper .stp.current .lb{color:var(--blue)}
+.stepper .stp.rejected .lb{color:var(--danger)}
+.stepper .stp .sn{display:block;font-size:8.5px;color:var(--muted);margin-top:2px;line-height:1.3;letter-spacing:-.01em}
+.rej-box{
+  margin-top:10px;background:#FDF4F3;border-left:3px solid var(--danger);
+  padding:7px 9px;font-size:11px;line-height:1.45;color:#6B1D18;
+}
+.rej-box b{font-size:9px;letter-spacing:.06em;color:var(--danger);margin-right:5px}
+.rej-box .rej-by{display:block;margin-top:3px;font-size:9.5px;color:#A05B55;font-weight:700}
+
+/* ---------- 타임라인 종류 ---------- */
+.timeline li.t-reject::before{background:var(--danger)}
+.timeline li.t-write::before{background:var(--muted-2)}
+.timeline li.t-edit::before{background:#7B5AA6}
+.tl-type.reject{background:#FBE9E7;color:var(--danger)}
+.tl-type.write{background:#ECEEF1;color:#3A3E45}
+.tl-type.edit{background:#EFE6F7;color:#4E1D78}
+
+/* ---------- 편성표 이미지 ---------- */
+.img-empty{font-size:11.5px;color:var(--muted);padding:12px;background:#FBFBFA;border:1px dashed var(--line)}
+.img-card{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line-soft);padding:9px;background:#FBFBFA}
+.img-thumb{
+  width:112px;height:82px;object-fit:cover;border:1px solid var(--line);background:#fff;
+  cursor:zoom-in;flex:0 0 auto;
+}
+.img-meta{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 auto}
+.img-meta b{font-size:11.5px;font-weight:800;word-break:break-all;line-height:1.3}
+.img-meta span{font-size:10px;color:var(--muted)}
+.img-meta .btn{align-self:flex-start;margin-top:2px}
+.lightbox{display:block;text-align:center;background:#F7F8F8;padding:8px}
+.lightbox img{max-width:100%;max-height:72vh;display:inline-block;border:1px solid var(--line);background:#fff}
+
+/* ---------- 등록 폼: 편성표 첨부 ---------- */
+.att-box{border:1px solid var(--line-soft);background:#FBFBFA;padding:11px}
+.att-btns{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.att-file{position:relative;overflow:hidden;display:inline-flex;align-items:center}
+.att-file input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.att-btns input[type="url"]{
+  flex:1 1 180px;min-width:0;border:1px solid var(--line);background:#fff;padding:7px 9px;
+  font-family:inherit;font-size:11.5px;border-radius:var(--r);min-height:34px;
+}
+.att-prevbox{display:flex;gap:10px;align-items:center;margin-top:10px;min-height:20px}
+.att-empty{font-size:10.5px;color:var(--muted-2)}
+.att-prev{width:76px;height:56px;object-fit:cover;border:1px solid var(--line);background:#fff}
+.att-meta{display:flex;flex-direction:column;gap:3px;font-size:10.5px;color:var(--muted);min-width:0}
+.att-meta b{font-size:11px;color:var(--ink-2);word-break:break-all;line-height:1.3}
+.att-hint{font-size:9.5px;color:var(--muted-2);margin-top:9px;line-height:1.45}
+.flabel-note{font-size:9px;font-weight:700;color:var(--muted-2);letter-spacing:0}
+.time-row{margin-top:6px;max-width:240px}
+.time-row input[type="time"]{
+  width:100%;border:1px solid var(--line);background:#fff;padding:6px 7px;font-family:inherit;
+  font-size:11.5px;border-radius:var(--r);min-height:34px;color:var(--ink);
+}
+.time-chip{
+  font-size:9.5px;font-weight:800;color:var(--blue);background:#F1F5FF;
+  padding:1px 5px;border-left:2px solid var(--blue);letter-spacing:0;
+}
+.inline-input{margin-top:6px}
+.form-hint.inline{font-size:10px;color:var(--muted-2)}
+
+/* ---------- 드로어 보조 ---------- */
+.perm-note{font-size:10.5px;color:var(--muted);line-height:1.5;grid-column:1/-1;padding:8px 10px;background:#FBFBFA;border-left:2px solid var(--line)}
+.actions-grid .btn{white-space:nowrap}
+.doc-box{border:1px solid var(--line-soft);background:#FBFBFA}
+.doc-row{display:flex;gap:10px;justify-content:space-between;padding:7px 10px;border-bottom:1px solid var(--line-faint);font-size:11.5px}
+.doc-row:last-child{border-bottom:0}
+.doc-row span{color:var(--muted);font-size:10px;letter-spacing:.02em;flex:0 0 auto}
+.doc-row b{font-weight:700;color:var(--ink-2);text-align:right;word-break:break-word}
+.modal-lead{font-size:12px;color:var(--muted);line-height:1.55;margin-bottom:12px}
+.modal-lead b{color:var(--ink)}
+.rej-warn{border:1px solid rgba(179,38,30,.35);background:#FDF4F3;padding:11px 12px;font-size:12px;line-height:1.55;color:#6B1D18}
+.field .req{color:var(--danger);font-style:normal;font-weight:800}
+.change-table{border:1px solid var(--line)}
+.change-head{display:grid;grid-template-columns:1fr 1fr;background:#F7F8F8;border-bottom:1px solid var(--line);font-size:9px;letter-spacing:.12em;font-weight:800;color:var(--muted)}
+.change-head div{padding:7px 10px}
+.change-head div+div{border-left:1px solid var(--line)}
+.change-row{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line-faint);align-items:center}
+.change-row:last-child{border-bottom:0}
+.change-cur{padding:8px 10px}
+.change-cur .cl{font-size:9px;letter-spacing:.06em;color:var(--muted-2);font-weight:700}
+.change-cur .cv{font-size:11.5px;font-weight:700;color:var(--ink-2);margin-top:1px}
+.change-in{padding:6px 10px;border-left:1px solid var(--line-faint)}
+.change-in input{width:100%;border:1px solid var(--line);padding:6px 7px;font-family:inherit;font-size:11.5px;min-height:32px;border-radius:var(--r)}
+
+/* ---------- 월간 일정표: 이벤트 칩 ---------- */
+.cal-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-cell{min-height:84px;padding:5px 5px 4px;gap:0;min-width:0;overflow:hidden}
+.cal-evs{min-width:0;max-width:100%}
+.cal-cell .camp-bar{display:block;height:2px;width:100%;margin-top:3px;opacity:.9}
+.cal-evs{display:flex;flex-direction:column;gap:2px;margin-top:3px;min-width:0}
+.cal-ev{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+  font-size:8.5px;line-height:1.25;font-weight:700;padding:1px 4px;border-radius:1px;
+  word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.03em;border-left:2px solid transparent;min-width:0;max-width:100%;
+}
+.cal-ev.c-shoot{background:#F0E5FF;color:#4E1D78;border-left-color:var(--c-shoot)}
+.cal-ev.c-swish{background:var(--bg-swish);color:#084F56;border-left-color:var(--c-swish)}
+.cal-ev.c-wish{background:#FFECD2;color:#6E3800;border-left-color:var(--c-wish)}
+.cal-ev.c-real{background:#DAF4E6;color:#12492C;border-left-color:var(--c-real)}
+.cal-ev.c-yt{background:#FFE4EC;color:#7A1B38;border-left-color:var(--c-yt)}
+.cal-more{font-size:8px;font-weight:800;color:var(--muted);padding:0 2px}
+.legend .lg i.ax-swish{background:var(--c-swish)}
+.day-head-right{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+
+/* 보기 전환 세그먼트 */
+.cal-seg{display:flex;gap:0;padding:11px 16px 10px}
+.cal-seg button{
+  flex:1 1 auto;border:1px solid var(--line);background:#fff;padding:7px 10px;font-size:11.5px;
+  font-weight:800;cursor:pointer;color:var(--muted);
+}
+.cal-seg button+button{border-left:0}
+.cal-seg button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* ---------- 타임테이블 ---------- */
+.tt{padding:12px 16px 14px;border-top:1px solid var(--line-soft)}
+.tt-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.tt-datewrap{display:flex;align-items:baseline;gap:7px;min-width:0}
+.tt-date{font-size:13.5px;font-weight:800;letter-spacing:-.02em}
+.tt-dow{font-size:10px;color:var(--muted);font-weight:700}
+.tt-dateinput{
+  border:1px solid var(--line);background:#fff;font-family:inherit;font-size:10.5px;padding:3px 5px;
+  border-radius:var(--r);max-width:132px;color:var(--muted);min-height:26px;
+}
+.tt-nav{display:flex;align-items:center;gap:4px}
+.tt-allday{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#FBFBFA;
+  border:1px solid var(--line-faint);padding:7px 9px;margin-bottom:9px;
+}
+.tt-allday .al-lb{font-size:9px;letter-spacing:.1em;font-weight:800;color:var(--muted-2);flex:0 0 auto}
+.tt-allchip{
+  border:1px solid #C7D5FF;background:#EAF1FF;color:var(--blue-ink);font-size:10px;font-weight:700;
+  padding:3px 7px;cursor:pointer;border-radius:2px;font-family:inherit;
+}
+.tt-allchip:hover{background:#DCE8FF}
+.tt-none{font-size:10px;color:var(--muted-2)}
+.tt-grid{border-top:1px solid var(--line-soft)}
+.tt-row{display:grid;grid-template-columns:66px 1fr;border-bottom:1px solid var(--line-faint)}
+.tt-scale-row{border-bottom:1px solid var(--line-soft)}
+.tt-lane-label{
+  font-size:9px;font-weight:800;color:var(--muted);padding:8px 6px 8px 0;line-height:1.2;
+  letter-spacing:.01em;display:flex;align-items:center;gap:4px;
+}
+.tt-lane-label i{width:8px;height:3px;display:inline-block;flex:0 0 auto}
+.tt-scale{display:grid;grid-template-columns:repeat(12,1fr);font-size:8px;color:var(--muted-2);font-weight:700}
+.tt-scale span{padding:4px 0;border-left:1px solid var(--line-faint);padding-left:2px;font-variant-numeric:tabular-nums}
+.tt-scale span:first-child{border-left:0}
+.tt-track{
+  position:relative;min-height:46px;
+  background-image:repeating-linear-gradient(90deg,var(--line-faint) 0 1px,transparent 1px calc(100%/12));
+  background-size:100% 100%;
+}
+.tt-block{
+  position:absolute;top:6px;bottom:6px;border:0;border-left:3px solid transparent;border-radius:2px;
+  padding:3px 5px;font-family:inherit;font-size:9px;line-height:1.2;font-weight:700;text-align:left;
+  cursor:pointer;overflow:hidden;display:flex;flex-direction:column;gap:1px;min-width:0;
+}
+.tt-block .tt-b-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.tt-block .tt-b-time{font-size:8px;opacity:.75;letter-spacing:0}
+.tt-block.c-shoot{background:#F0E5FF;color:#4E1D78;border-left-color:var(--c-shoot)}
+.tt-block.c-swish{background:var(--bg-swish);color:#084F56;border-left-color:var(--c-swish)}
+.tt-block.c-wish{background:#FFECD2;color:#6E3800;border-left-color:var(--c-wish)}
+.tt-block.c-real{background:#DAF4E6;color:#12492C;border-left-color:var(--c-real)}
+.tt-block.c-yt{background:#FFE4EC;color:#7A1B38;border-left-color:var(--c-yt)}
+.tt-empty{position:absolute;left:6px;top:14px;font-size:10px;color:var(--muted-2)}
+.tt-note{font-size:9.5px;color:var(--muted-2);margin-top:9px;line-height:1.45}
+
+/* ---------- 팀 링크 ---------- */
+.tlinks{display:flex;flex-direction:column;gap:6px}
+.tlink{display:flex;align-items:center;gap:9px;border:1px solid var(--line-soft);padding:8px 9px;background:#FBFBFA;flex-wrap:wrap}
+.tlink.on{border-color:var(--ink);background:#F4F7FF}
+.tlink .trole{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;width:62px;flex:0 0 auto}
+.tlink .turl{flex:1 1 200px;font-size:10.5px;color:var(--muted);word-break:break-all;min-width:0}
+.tlink .tpwd{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--ink-2);flex:0 0 auto}
+.tlinks-note{font-size:10px;color:var(--muted-2);margin-top:10px;line-height:1.5}
+
+/* ---------- 역할별 표시 ---------- */
+body[data-role="video"] .ooh-only{display:none!important}
+body[data-role="video"] .tab-cta{display:none!important}
+
+@media (max-width:900px){
+  .summary{grid-template-columns:repeat(3,1fr)}
+  .summary .cell:nth-child(3){border-right:0}
+  .summary .cell{border-bottom:1px solid var(--line-faint)}
+  .summary .cell:nth-child(n+4){border-bottom:0}
+  .role-badge{min-height:26px;padding:3px 7px;font-size:10px}
+  .teamlinks-btn{display:none!important}
+  .stepper .stp .lb{font-size:8px}
+  .stepper .stp .sn{font-size:7.5px}
+  .cal-seg{padding:9px 12px 9px}
+  .cal-cell{min-height:70px;padding:4px 3px 3px}
+  .cal-ev{font-size:7.5px;padding:1px 3px;letter-spacing:-.04em}
+  .cal-more{font-size:7px}
+  .tt{padding:10px 12px 12px}
+  .tt-row{grid-template-columns:52px 1fr}
+  .tt-lane-label{font-size:8px;padding:6px 4px 6px 0}
+  .tt-block{font-size:8px;padding:2px 3px}
+  .tt-block .tt-b-time{display:none}
+  .tt-scale{font-size:7px}
+  .tt-dateinput{max-width:112px}
+  .img-thumb{width:84px;height:64px}
+  .tlink .trole{width:52px;font-size:10.5px}
+  .tlink .turl{flex-basis:100%;order:3}
+  body[data-role="video"] .tabbar-inner{grid-template-columns:1fr 1fr}
+}
+
 </style>
 </head>
 <body data-view="list" class="auth-lock">
@@ -723,15 +986,20 @@ body.auth-lock .overlay{display:none!important}
   <div class="lock-card" id="lockCard">
     <div class="lock-brand">BPCO OOH<span class="star">*</span>PRODUCTION</div>
     <div class="lock-eyebrow">TEAM ACCESS</div>
-    <h1 class="lock-title" id="lockTitle">팀 공용 비밀번호</h1>
-    <p class="lock-sub">OOH팀 · 영상팀 공용 비밀번호를 입력하면 통합 현황이 열립니다.</p>
+    <h1 class="lock-title" id="lockTitle">팀 접속</h1>
+    <p class="lock-sub">역할을 고르거나 비밀번호만 입력하면 권한이 자동으로 구분됩니다.</p>
+    <div class="role-tabs" role="group" aria-label="역할 선택">
+      <button class="role-tab" type="button" data-act="role-tab" data-role="ooh" aria-pressed="false">OOH팀<small>파트 매니저</small></button>
+      <button class="role-tab" type="button" data-act="role-tab" data-role="lead" aria-pressed="false">팀장<small>1차 승인</small></button>
+      <button class="role-tab" type="button" data-act="role-tab" data-role="video" aria-pressed="false">영상팀<small>최종 승인</small></button>
+    </div>
     <form class="lock-form" id="lockForm" novalidate>
       <input id="lockInput" type="password" inputmode="numeric" autocomplete="current-password"
-             maxlength="12" placeholder="••••" aria-label="팀 공용 비밀번호">
+             maxlength="12" placeholder="••••" aria-label="팀 비밀번호">
       <p class="lock-err" id="lockErr" hidden>비밀번호가 올바르지 않습니다. 다시 확인해 주세요.</p>
-      <button class="btn btn-primary lock-btn-full" type="submit">잠금 해제</button>
+      <button class="btn btn-primary lock-btn-full" type="submit">접속</button>
     </form>
-    <p class="lock-note">* 이 기기에서는 한 번 입력하면 다시 묻지 않습니다. 헤더의 ‘잠금’ 버튼으로 언제든 다시 잠글 수 있습니다.</p>
+    <p class="lock-note">* 이 기기에서는 한 번 입력하면 다시 묻지 않습니다. 헤더의 ‘역할 전환’으로 언제든 바꿀 수 있습니다.</p>
     <div class="lock-foot"><span>Look up! It's BPCO</span><span>Un ordinary OOH collective</span></div>
   </div>
 </div>
@@ -751,13 +1019,15 @@ body.auth-lock .overlay{display:none!important}
       <div class="header-tools">
         <nav class="header-nav" aria-label="주요 화면">
           <button class="nav-item" aria-current="true" type="button">통합 현황</button>
-          <button class="nav-item" type="button" data-act="new-request">촬영 요청</button>
+          <button class="nav-item ooh-only" type="button" data-act="new-request">촬영 요청</button>
         </nav>
         <span class="sync-note" id="syncNote"><i></i><span class="lbl">연결 중…</span></span>
         <button class="header-mini" type="button" data-act="refresh" aria-label="새로고침" title="새로고침">↻</button>
-        <button class="header-mini" type="button" data-act="lock" aria-label="잠금" title="잠금">잠금</button>
+        <button class="header-mini teamlinks-btn" type="button" data-act="team-links" aria-label="팀 링크" title="팀 링크">팀 링크</button>
+        <button class="role-badge role-ooh" id="roleBadge" type="button" data-act="team-links" aria-label="역할 · 팀 링크" title="역할 · 팀 링크"><span class="rd"></span>OOH팀</button>
+        <button class="header-mini" id="roleSwitchBtn" type="button" data-act="lock" aria-label="역할 전환" title="역할 전환" hidden>역할 전환</button>
         <span class="header-date num" id="headerDate">2026.11.25</span>
-        <button class="btn btn-sm btn-header-new" type="button" data-act="new-request">＋ 촬영 요청</button>
+        <button class="btn btn-sm btn-header-new ooh-only" type="button" data-act="new-request">＋ 촬영 요청</button>
       </div>
     </div>
   </div>
@@ -773,7 +1043,7 @@ body.auth-lock .overlay{display:none!important}
       <h1>Look up! It's BPCO</h1>
       <p class="hero-sub">모든 일정은 영상팀 승인 이후, 진행됩니다.</p>
     </div>
-    <div class="hero-cta">
+    <div class="hero-cta ooh-only">
       <span class="hint">필수 항목 5개 · 약 10초</span>
       <button class="btn btn-primary" type="button" data-act="new-request">＋ 촬영 요청</button>
     </div>
@@ -789,7 +1059,7 @@ body.auth-lock .overlay{display:none!important}
           <h2 class="panel-title" id="listTitle">촬영 요청 <span class="cnt" id="listCount"></span></h2>
         </div>
         <div class="panel-head-tools">
-          <button class="btn btn-sm btn-ghost" type="button" data-act="new-request">＋ 새 요청</button>
+          <button class="btn btn-sm btn-ghost ooh-only" type="button" data-act="new-request">＋ 새 요청</button>
         </div>
       </div>
       <div class="filters">
@@ -801,15 +1071,7 @@ body.auth-lock .overlay{display:none!important}
           <button class="chip part" type="button" data-act="filter-part" data-v="OOH3" aria-pressed="false">OOH3<span class="n num" data-pcnt="OOH3"></span></button>
           <button class="chip part" type="button" data-act="filter-part" data-v="기타" aria-pressed="false">기타<span class="n num" data-pcnt="기타"></span></button>
         </div>
-        <div class="filter-row" id="statusFilter" role="group" aria-label="상태 필터">
-          <span class="flabel">STATUS</span>
-          <button class="chip" type="button" data-act="filter-status" data-v="전체" aria-pressed="true">전체<span class="n num" data-scnt="전체"></span></button>
-          <button class="chip" type="button" data-act="filter-status" data-v="승인 대기" aria-pressed="false">승인 대기<span class="n num" data-scnt="승인 대기"></span></button>
-          <button class="chip" type="button" data-act="filter-status" data-v="촬영 예정" aria-pressed="false">촬영 예정<span class="n num" data-scnt="촬영 예정"></span></button>
-          <button class="chip" type="button" data-act="filter-status" data-v="촬영 완료" aria-pressed="false">촬영 완료<span class="n num" data-scnt="촬영 완료"></span></button>
-          <button class="chip" type="button" data-act="filter-status" data-v="납품 완료" aria-pressed="false">납품 완료<span class="n num" data-scnt="납품 완료"></span></button>
-          <button class="chip" type="button" data-act="filter-status" data-v="취소됨" aria-pressed="false">취소됨<span class="n num" data-scnt="취소됨"></span></button>
-        </div>
+        <div class="filter-row" id="statusFilter" role="group" aria-label="단계 필터"></div>
       </div>
       <div class="req-list" id="requestList"></div>
     </section>
@@ -856,7 +1118,7 @@ body.auth-lock .overlay{display:none!important}
     <button class="tab" type="button" data-act="view" data-v="cal" aria-current="false">
       <span class="ti" aria-hidden="true">▦</span>일정표
     </button>
-    <button class="tab tab-cta" type="button" data-act="new-request">
+    <button class="tab tab-cta" id="tabCta" type="button" data-act="new-request">
       <span class="ti" aria-hidden="true">＋</span>요청
     </button>
   </div>
@@ -895,30 +1157,76 @@ body.auth-lock .overlay{display:none!important}
 ------------------------------------------------------------------ */
 var SUPABASE_URL = 'https://ppnlmuemvylzzhrwdiyz.supabase.co';
 var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBwbmxtdWVtdnlsenpocndkaXl6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1OTM0NjMsImV4cCI6MjExMTE2OTQ2M30.yfBmXXRCM8jWn2SqmY6hBxb33iINTHuac17_70py5gI';
-var TEAM_PASSWORD = '0815';
-var AUTH_KEY = 'bpco.ooh.team.access.v1';
+
+var AUTH_KEY = 'bpco.ooh.team.access.v2';      // 역할 키 저장
+var AUTH_KEY_V1 = 'bpco.ooh.team.access.v1';   // 이전 통합 잠금(v1) 호환
+
+var ROLES = {
+  ooh:  {key:'ooh',  label:'OOH팀',  desc:'파트장·팀원 / 파트 매니저', pwd:'0815'},
+  lead: {key:'lead', label:'팀장',    desc:'1차 결재 승인',            pwd:'0816'},
+  video:{key:'video',label:'영상팀',  desc:'최종 승인 · 일정 조율',     pwd:'0817'}
+};
+var ROLE_ORDER = ['ooh','lead','video'];
+var PWD_ROLE = {'0815':'ooh','0816':'lead','0817':'video'};
+
 var PARTS = ['OOH1','OOH2','OOH3','기타'];
-var WORKS = ['사진 촬영','영상 제작','기타'];
+var WORKS = ['사진 촬영/보정','영상 제작','기타'];
+var WORK_DETAILS = {
+  '사진 촬영/보정': ['포트폴리오 사진 촬영/보정','콘텐츠 사진 촬영/보정','매체 개발용 사진 촬영/보정'],
+  '영상 제작': ['워크로그 영상 제작','리캡 영상 제작','콘텐츠 영상 제작'],
+  '기타': []
+};
 var RATIOS = ['16:9','9:16','1:1','4:5'];
 var DURATIONS = ['15초','30초','60초'];
-var STATUSES = ['승인 대기','촬영 예정','촬영 완료','납품 완료','취소됨'];
-var STATUS_ORDER = {'승인 대기':0,'촬영 예정':1,'촬영 완료':2,'납품 완료':3,'취소됨':4};
-var STATUS_CLASS = {'승인 대기':'st-wait','촬영 예정':'st-shoot','촬영 완료':'st-shot-done','납품 완료':'st-done','취소됨':'st-cancel'};
-var AXES = [
-  {key:'campaign', label:'캠페인 기간', cls:'ax-camp'},
-  {key:'shoot',    label:'촬영일',      cls:'ax-shoot'},
-  {key:'wish',     label:'납품 희망일', cls:'ax-wish'},
-  {key:'actual',   label:'실제 납품일', cls:'ax-real'},
-  {key:'yt',       label:'유튜브 업로드 가능일', cls:'ax-yt'}
+
+var STATUSES = ['승인 대기','촬영 예정','촬영 완료','납품 완료','반려','취소됨'];
+var STATUS_ORDER = {'승인 대기':0,'촬영 예정':1,'촬영 완료':2,'납품 완료':3,'반려':4,'취소됨':5};
+var STATUS_CLASS = {
+  '승인 대기':'st-wait','촬영 예정':'st-shoot','촬영 완료':'st-shot-done',
+  '납품 완료':'st-done','반려':'st-reject','취소됨':'st-cancel'
+};
+
+/* 3단계 결재선 */
+var STEPS = [
+  {n:1, title:'파트 매니저 작성', sub:'팀장 승인 대기'},
+  {n:2, title:'팀장 1차 승인',    sub:'영상팀 최종 승인 대기'},
+  {n:3, title:'영상팀 최종 승인', sub:'촬영·납품 진행'}
 ];
+
+var AXES = [
+  {key:'shoot',     label:'촬영일',            short:'촬영',      cls:'ax-shoot', chip:'c-shoot', lane:'촬영'},
+  {key:'swish',     label:'촬영 희망일',        short:'촬영희망',  cls:'ax-swish', chip:'c-swish', lane:'촬영 희망'},
+  {key:'wish',      label:'납품 희망일',        short:'납품희망',  cls:'ax-wish',  chip:'c-wish',  lane:'납품 희망'},
+  {key:'actual',    label:'실제 납품일',        short:'납품',      cls:'ax-real',  chip:'c-real',  lane:'납품'},
+  {key:'yt',        label:'유튜브 업로드 가능일', short:'업로드',    cls:'ax-yt',    chip:'c-yt',    lane:'업로드'},
+  {key:'campaign',  label:'캠페인 기간',         short:'캠페인',    cls:'ax-camp',  chip:'c-camp',  lane:'캠페인'}
+];
+var AXIS_BY_KEY = {};
+AXES.forEach(function(a){ AXIS_BY_KEY[a.key] = a; });
+var CAL_AXES = AXES.filter(function(a){ return a.key !== 'campaign'; });
+
+/* 기본 시간대(타임테이블 근사값) */
+var TT_DEFAULT = {
+  shoot:  {start:'09:00', end:'12:00'},
+  swish:  {start:'09:00', end:'12:00'},
+  wish:   {start:'13:00', end:'15:00'},
+  actual: {start:'15:00', end:'17:00'},
+  yt:     {start:'18:00', end:'19:00'}
+};
+var TT_FROM = 8, TT_TO = 20;
+
 var FIELDS = {
   campaignStart:   {label:'캠페인 시작일'},
   campaignEnd:     {label:'캠페인 종료일'},
+  shootWish:       {label:'촬영 희망일'},
   shootDate:       {label:'촬영일'},
   deliveryWish:    {label:'납품 희망일'},
   actualDelivery:  {label:'실제 납품일'},
-  youtubeAvailable:{label:'유튜브 업로드 가능일'}
+  youtubeAvailable:{label:'유튜브 업로드 가능일'},
+  work:            {label:'요청 작업'},
+  workDetail:      {label:'세부 목적'}
 };
+
 var DOW = ['일','월','화','수','목','금','토'];
 var VIDEOS = [
   {id:'P1ZLq9qXLlg', title:'엔카(Encar)ㅣOOH 2026 — "엔카는 중립이야 그래서 엔이야"'},
@@ -928,13 +1236,19 @@ var VIDEOS = [
 ];
 
 var state = {
+  role: null,
   requests: [],
   seq: 0,
-  filters: {part:'전체', status:'전체'},
+  filters: {part:'전체', stage:'전체'},
   cal: {y:0, m:0},
+  calView: 'month',          // month | tt
   selectedDate: null,
+  ttDate: null,
   openId: null,
-  modalSubmit: null
+  modalSubmit: null,
+  formImage: '',             // 등록/수정 중인 편성표 이미지(data URL 또는 URL)
+  formImageName: '',
+  lockRoleChoice: null
 };
 
 /* ------------------------------------------------------------------
@@ -1001,16 +1315,31 @@ function rangeDates(start, end){
   }
   return out;
 }
-function uid(p){ return (p||'id') + Math.random().toString(36).slice(2,9); }
 function nextCode(){
   state.seq = (state.seq||0) + 1;
   var yy = String(new Date().getFullYear()).slice(2);
   return 'BPCO-'+yy+'-'+('00'+state.seq).slice(-3);
 }
 function nowISO(){ return new Date().toISOString(); }
+function addDaysISO(iso, n){
+  var d = parseISO(iso);
+  if(!d) return iso;
+  d.setDate(d.getDate()+n);
+  return isoOf(d.getFullYear(), d.getMonth(), d.getDate());
+}
+function hhmmToNum(s){
+  var m = /^(\d{1,2}):(\d{2})$/.exec(String(s||''));
+  if(!m) return null;
+  return (+m[1]) + (+m[2])/60;
+}
+function numToHHMM(n){
+  var h = Math.floor(n), mi = Math.round((n-h)*60);
+  if(mi === 60){ h++; mi = 0; }
+  return pad(h)+':'+pad(mi);
+}
 
 /* ------------------------------------------------------------------
-   2. supabase client · data access (실시간 공유 DB)
+   2. supabase client · data access
 ------------------------------------------------------------------ */
 var sb = null;
 function supa(){
@@ -1039,15 +1368,34 @@ function toLocalISO(v){
 }
 function orEmpty(v){ return v == null ? '' : v; }
 
-/* DB row -> 앱 레코드 (기존 시안 필드와 1:1) */
+/* DB 에 없는 신규 필드는 history(JSONB) 안의 __meta 항목에 보관한다.
+   기존 앱/DB 스키마와 100% 호환되도록 base 컬럼만 insert/update 한다. */
+function parseMeta(history){
+  var arr = Array.isArray(history) ? history : [];
+  for(var i = arr.length-1; i >= 0; i--){
+    var h = arr[i];
+    if(h && h.type === '__meta' && h.data) return h.data;
+  }
+  return {};
+}
+
+/* DB row -> 앱 레코드 */
 function rowToReq(row){
-  return {
+  var works = Array.isArray(row.works) ? row.works : (row.works ? [row.works] : []);
+  var meta = parseMeta(row.history);
+  var rec = {
     code: row.code,
     part: row.part,
     advertiser: row.advertiser,
     campaignStart: orEmpty(row.campaign_start),
     campaignEnd: orEmpty(row.campaign_end),
-    works: Array.isArray(row.works) ? row.works : [],
+    works: works,
+    work: works.length ? works[0] : '',
+    workDetail: meta.workDetail || '',
+    workEtc: meta.workEtc || '',
+    shootWish: meta.shootWish || '',
+    shootWishTime: meta.shootWishTime || null,
+    shootTime: meta.shootTime || null,
     deliveryWish: orEmpty(row.delivery_wish),
     ratio: orEmpty(row.ratio),
     ratioCustom: orEmpty(row.ratio_custom),
@@ -1064,19 +1412,44 @@ function rowToReq(row){
     updatedAt: toLocalISO(row.updated_at),
     approvedAt: toLocalISO(row.approved_at),
     scheduleChanged: !!row.schedule_changed,
-    history: Array.isArray(row.history) ? row.history : []
+    history: Array.isArray(row.history) ? row.history : [],
+    meta: meta
+  };
+  rec.approvalStage = stageOf(rec);
+  rec.scheduleImage = meta.scheduleImage || '';
+  rec.scheduleImageName = meta.scheduleImageName || '';
+  if(!rec.shootWish && meta.shootWish) rec.shootWish = meta.shootWish;
+  return rec;
+}
+function buildMeta(r){
+  var m = r.meta || {};
+  return {
+    v: 2,
+    shootWish: r.shootWish || '',
+    shootWishTime: r.shootWishTime || null,
+    shootTime: r.shootTime || null,
+    workDetail: r.workDetail || '',
+    workEtc: r.workEtc || '',
+    approvalStage: stageOf(r),
+    scheduleImage: r.scheduleImage || '',
+    scheduleImageName: r.scheduleImageName || '',
+    rejected: m.rejected || null,
+    approvedLeadAt: m.approvedLeadAt || '',
+    approvedFinalAt: m.approvedFinalAt || ''
   };
 }
-/* 앱 레코드 -> DB row */
+/* 앱 레코드 -> DB row (base 컬럼만 · 스키마 변경 없이 안전) */
 function reqToRow(r){
   function d(v){ return v ? v : null; }
+  var hist = (r.history || []).filter(function(h){ return !(h && h.type === '__meta'); });
+  hist = hist.concat([{at: nowISO(), by: '시스템', type: '__meta', data: buildMeta(r)}]);
   return {
     code: r.code,
     part: r.part,
     advertiser: r.advertiser,
     campaign_start: d(r.campaignStart),
     campaign_end: d(r.campaignEnd),
-    works: r.works || [],
+    works: r.works && r.works.length ? r.works : (r.work ? [r.work] : []),
     delivery_wish: d(r.deliveryWish),
     ratio: r.ratio || '',
     ratio_custom: r.ratioCustom || '',
@@ -1093,7 +1466,7 @@ function reqToRow(r){
     updated_at: r.updatedAt || nowISO(),
     approved_at: d(r.approvedAt),
     schedule_changed: !!r.scheduleChanged,
-    history: r.history || []
+    history: hist
   };
 }
 
@@ -1106,7 +1479,6 @@ function maxSeq(list){
   return m;
 }
 
-/* 동기화 상태 표시 */
 function setSyncNote(){
   var note = document.getElementById('syncNote');
   var foot = document.getElementById('footSync');
@@ -1128,11 +1500,8 @@ function setSyncNote(){
     if(lbl) lbl.innerHTML = text;
   }
   if(foot) foot.textContent = text.replace(/<[^>]*>/g,'') || '연결 중…';
-  var sn = document.getElementById('storageNote');
-  if(sn) sn.style.color = '';
 }
 
-/* DB 전체 읽기 */
 function fetchAll(quiet){
   var s = supa();
   if(!s){ syncState.err = 'supabase-js 라이브러리를 불러오지 못했습니다.'; setSyncNote(); return; }
@@ -1148,19 +1517,30 @@ function fetchAll(quiet){
     }
     syncState.err = '';
     syncState.lastAt = new Date();
-    state.requests = (res.data||[]).map(rowToReq);
+    var prevMap = {};
+    state.requests.forEach(function(r){ prevMap[r.code] = r; });
+    state.requests = (res.data||[]).map(function(row){
+      var rec = rowToReq(row);
+      var old = prevMap[rec.code];
+      // 내가 방금 저장한 내용이 서버 응답보다 최신이면 잠시 로컬 값을 유지(깜빡임 방지)
+      if(old && old.updatedAt && rec.updatedAt &&
+         Date.parse(old.updatedAt) > Date.parse(rec.updatedAt)){
+        return old;
+      }
+      return rec;
+    });
     if(state.seq < maxSeq(state.requests)) state.seq = maxSeq(state.requests);
     setSyncNote();
     render();
   });
 }
 
-/* 레코드 1건 저장 (isNew ? insert : update) */
 function persist(r, isNew, retry){
   var s = supa();
   if(!s){ toast('DB 연결이 없어 저장하지 못했습니다'); return; }
   syncState.pending++;
   setSyncNote();
+  r.approvalStage = stageOf(r);
   var row = reqToRow(r);
   var q = isNew ? s.from('requests').insert([row]) : s.from('requests').update(row).eq('code', r.code);
   q.then(function(res){
@@ -1181,7 +1561,6 @@ function persist(r, isNew, retry){
   });
 }
 
-/* 실시간 구독 */
 var reloadTimer = null;
 function queueReload(){
   clearTimeout(reloadTimer);
@@ -1214,33 +1593,224 @@ function startData(){
 }
 
 /* ------------------------------------------------------------------
-   3. lookup helpers
+   3. roles & auth
+------------------------------------------------------------------ */
+function roleInfo(){ return state.role ? ROLES[state.role] : null; }
+function isOoh(){ return state.role === 'ooh'; }
+function isLead(){ return state.role === 'lead'; }
+function isVideo(){ return state.role === 'video'; }
+function canCreate(){ return isOoh() || isLead(); }
+function canLeadApprove(){ return isLead(); }
+function canFinalApprove(){ return isVideo(); }
+function canSchedule(){ return isVideo(); }
+function canChangeStatus(){ return isVideo(); }
+function canCancel(){ return isVideo() || isLead(); }
+function editorName(){
+  if(isOoh()) return 'OOH팀';
+  if(isLead()) return '팀장';
+  if(isVideo()) return '영상팀';
+  return '시스템';
+}
+/* 작성/미승인 건 수정: OOH팀·팀장, 1차 승인 전(또는 반려 상태) */
+function canEdit(r){
+  if(!r) return false;
+  if(r.status === '취소됨') return false;
+  if(!(isOoh() || isLead())) return false;
+  return (r.status === '반려') || stageOf(r) <= 1;
+}
+
+function roleFromUrl(){
+  var src = String(location.search || '') + ' ' + String(location.hash || '');
+  var m = /team=(ooh|lead|video)/i.exec(src) || /#(ooh|lead|video)\b/i.exec(src);
+  return m ? m[1].toLowerCase() : null;
+}
+function setRoleInUrl(role){
+  try{
+    var base = location.origin + location.pathname;
+    var url = base + (role ? '?team=' + role : '');
+    history.replaceState(null, '', url);
+  }catch(e){}
+}
+
+var sessionOK = false;
+function storedRole(){
+  try{
+    var v = localStorage.getItem(AUTH_KEY);
+    if(v && ROLES[v]) return v;
+    var v1 = localStorage.getItem(AUTH_KEY_V1);
+    if(v1) return 'ooh';
+  }catch(e){}
+  return null;
+}
+function showLock(){
+  document.body.classList.add('auth-lock');
+  var box = document.getElementById('lockScreen');
+  if(box) box.hidden = false;
+  var inp = document.getElementById('lockInput');
+  if(inp){ inp.value = ''; setTimeout(function(){ inp.focus(); }, 80); }
+  syncLockRoleTabs();
+}
+function hideLock(){
+  document.body.classList.remove('auth-lock');
+  var box = document.getElementById('lockScreen');
+  if(box) box.hidden = true;
+}
+function applyRole(role){
+  state.role = role;
+  document.body.setAttribute('data-role', role || '');
+  sessionOK = true;
+  try{
+    localStorage.setItem(AUTH_KEY, role);
+    localStorage.removeItem(AUTH_KEY_V1);
+  }catch(e){}
+  var badge = document.getElementById('roleBadge');
+  if(badge && ROLES[role]){
+    badge.className = 'role-badge role-' + role;
+    badge.innerHTML = '<span class="rd"></span>' + esc(ROLES[role].label);
+    badge.title = '역할 · 팀 링크';
+  }
+  var sw = document.getElementById('roleSwitchBtn');
+  if(sw) sw.hidden = false;
+  setRoleInUrl(role);
+  var ta = document.getElementById('tabCta');
+  if(ta) ta.hidden = !canCreate();
+  var hint = document.getElementById('roleHint');
+  if(hint){
+    var text = '';
+    if(role === 'ooh') text = 'OOH팀으로 접속 · 요청 등록과 1차 승인 전 수정이 가능합니다.';
+    else if(role === 'lead') text = '팀장으로 접속 · 1차 승인/반려가 가능합니다.';
+    else text = '영상팀으로 접속 · 최종 승인과 일정 조율이 가능합니다.';
+    hint.textContent = text;
+  }
+}
+function unlock(role){
+  applyRole(role);
+  hideLock();
+  startData();
+  render();
+}
+function lockNow(){
+  sessionOK = false;
+  state.role = null;
+  document.body.removeAttribute('data-role');
+  try{
+    localStorage.removeItem(AUTH_KEY);
+    localStorage.removeItem(AUTH_KEY_V1);
+  }catch(e){}
+  closeDrawer();
+  closeModal();
+  setRoleInUrl(null);
+  showLock();
+  var err = document.getElementById('lockErr');
+  if(err) err.hidden = true;
+}
+function syncLockRoleTabs(){
+  var tabs = document.querySelectorAll('.role-tab');
+  for(var i=0;i<tabs.length;i++){
+    var on = tabs[i].getAttribute('data-role') === state.lockRoleChoice;
+    tabs[i].setAttribute('aria-pressed', String(on));
+  }
+}
+function pickLockRole(role){
+  state.lockRoleChoice = (state.lockRoleChoice === role) ? null : role;
+  syncLockRoleTabs();
+  var err = document.getElementById('lockErr');
+  if(err) err.hidden = true;
+  var inp = document.getElementById('lockInput');
+  if(inp) inp.focus();
+}
+function submitLock(ev){
+  if(ev) ev.preventDefault();
+  var inp = document.getElementById('lockInput');
+  var val = ((inp && inp.value) || '').trim();
+  var want = state.lockRoleChoice;
+  var role = PWD_ROLE[val] || null;
+  var err = document.getElementById('lockErr');
+  if(err) err.hidden = true;
+  if(!role || (want && want !== role)){
+    var card = document.getElementById('lockCard');
+    if(card){
+      card.classList.remove('lock-shake');
+      void card.offsetWidth;
+      card.classList.add('lock-shake');
+    }
+    if(err){
+      err.textContent = (role && want && want !== role)
+        ? '선택한 역할(' + ROLES[want].label + ')의 비밀번호가 아닙니다. 역할을 다시 고르거나 비밀번호를 확인해 주세요.'
+        : '비밀번호가 올바르지 않습니다. 다시 확인해 주세요.';
+      err.hidden = false;
+    }
+    if(inp){ inp.value = ''; inp.focus(); }
+    return;
+  }
+  unlock(role);
+}
+
+/* ------------------------------------------------------------------
+   4. lookup helpers
 ------------------------------------------------------------------ */
 function getReq(code){
   for(var i=0;i<state.requests.length;i++){ if(state.requests[i].code === code) return state.requests[i]; }
   return null;
 }
-function countStatus(st){
+function stageOf(r){
+  if(!r) return 1;
+  var m = r.meta || {};
+  if(typeof m.approvalStage === 'number' && m.approvalStage >= 1 && m.approvalStage <= 3){
+    return m.approvalStage;
+  }
+  if(r.status === '승인 대기' || r.status === '반려') return 1;
+  return 3;
+}
+function rejectedInfo(r){
+  var m = (r && r.meta) || {};
+  return m.rejected || null;
+}
+function stageKeyOf(r){
+  if(r.status === '취소됨') return 'canceled';
+  if(r.status === '반려') return 'rejected';
+  if(r.status === '촬영 예정') return 'shoot';
+  if(r.status === '촬영 완료') return 'shot';
+  if(r.status === '납품 완료') return 'delivered';
+  return stageOf(r) >= 2 ? 'video' : 'lead';
+}
+function statusLabel(r){
+  if(r.status === '승인 대기'){
+    return stageOf(r) >= 2 ? '영상팀 승인 대기' : '팀장 승인 대기';
+  }
+  return r.status;
+}
+function countStageKey(k){
   var n = 0;
-  state.requests.forEach(function(r){ if(r.status === st) n++; });
+  state.requests.forEach(function(r){ if(stageKeyOf(r) === k) n++; });
   return n;
 }
+function workOf(r){
+  var w = r.work || (r.works && r.works[0]) || '';
+  if(w === '기타' && r.workEtc) return '기타 · ' + r.workEtc;
+  if(r.workDetail) return w + ' · ' + r.workDetail;
+  return w || '작업 미지정';
+}
 function workLabel(r){
-  var w = (r.works && r.works.length) ? r.works.join(' · ') : '작업 미지정';
+  var w = r.work || (r.works && r.works[0]) || '작업 미지정';
+  var detail = (w === '기타') ? (r.workEtc || '') : (r.workDetail || '');
   var ratio = r.ratio === '직접 입력' ? (r.ratioCustom || '직접 입력') : r.ratio;
   var dur = r.duration === '직접 입력' ? (r.durationCustom || '직접 입력') : r.duration;
   var bits = [w];
+  if(detail) bits.push(detail);
   if(ratio) bits.push(ratio);
   if(dur) bits.push(dur);
   return bits.join(' · ');
 }
 function nextKeyDate(r){
   var pool = [];
-  if(r.status === '승인 대기'){
+  if(r.status === '승인 대기' || r.status === '반려'){
+    if(r.shootWish) pool.push(r.shootWish);
     if(r.deliveryWish) pool.push(r.deliveryWish);
   } else {
     if(r.shootDate) pool.push(r.shootDate);
     if(r.actualDelivery) pool.push(r.actualDelivery);
+    if(r.shootWish) pool.push(r.shootWish);
     if(r.deliveryWish) pool.push(r.deliveryWish);
     if(r.youtubeAvailable) pool.push(r.youtubeAvailable);
   }
@@ -1250,7 +1820,7 @@ function nextKeyDate(r){
   return pool.length ? pool[pool.length-1] : null;
 }
 function ddayFor(r){
-  if(r.status === '납품 완료' || r.status === '취소됨') return null;
+  if(r.status === '납품 완료' || r.status === '취소됨' || r.status === '반려') return null;
   var d = nextKeyDate(r);
   var days = daysUntil(d);
   if(days === null || days < -30 || days > 60) return null;
@@ -1258,7 +1828,7 @@ function ddayFor(r){
 }
 
 /* ------------------------------------------------------------------
-   4. render — summary / filters / list
+   5. render — summary / filters / list
 ------------------------------------------------------------------ */
 var elSummary = document.getElementById('summary');
 var elList = document.getElementById('requestList');
@@ -1275,12 +1845,33 @@ var elModalFoot = document.getElementById('modalFoot');
 var elModal = document.getElementById('modal');
 var elToast = document.getElementById('toast');
 
+var SUMMARY_CELLS = [
+  {key:'lead',      label:'팀장 승인 대기'},
+  {key:'video',     label:'영상팀 승인 대기'},
+  {key:'shoot',     label:'촬영 예정'},
+  {key:'shot',      label:'촬영 완료'},
+  {key:'delivered', label:'납품 완료'},
+  {key:'canceled',  label:'반려 · 취소'}
+];
+var STAGE_FILTERS = [
+  {key:'전체',      label:'전체'},
+  {key:'lead',      label:'팀장 승인 대기'},
+  {key:'video',     label:'영상팀 승인 대기'},
+  {key:'shoot',     label:'촬영 예정'},
+  {key:'shot',      label:'촬영 완료'},
+  {key:'delivered', label:'납품 완료'},
+  {key:'rejected',  label:'반려'},
+  {key:'canceled',  label:'취소됨'}
+];
+
 function renderSummary(){
-  var cells = STATUSES.map(function(st){
-    var n = countStatus(st);
-    var cls = st === '취소됨' ? ' cancel' : '';
+  var cells = SUMMARY_CELLS.map(function(c){
+    var n = (c.key === 'canceled')
+      ? (countStageKey('canceled') + countStageKey('rejected'))
+      : countStageKey(c.key);
+    var cls = c.key === 'canceled' ? ' cancel' : '';
     return '<div class="cell'+cls+'">'+
-      '<div class="k">'+esc(st)+'</div>'+
+      '<div class="k">'+esc(c.label)+'</div>'+
       '<div class="v num">'+n+'<small>건</small></div>'+
     '</div>';
   }).join('');
@@ -1288,37 +1879,38 @@ function renderSummary(){
 }
 
 function renderFilters(){
-  var partCnt = {}, stCnt = {};
+  var partCnt = {}, stageCnt = {};
   state.requests.forEach(function(r){
     partCnt[r.part] = (partCnt[r.part]||0) + 1;
-    stCnt[r.status] = (stCnt[r.status]||0) + 1;
+    var k = stageKeyOf(r);
+    stageCnt[k] = (stageCnt[k]||0) + 1;
   });
   partCnt['전체'] = state.requests.length;
-  stCnt['전체'] = state.requests.length;
+
   var pEls = document.querySelectorAll('[data-pcnt]');
   for(var p=0;p<pEls.length;p++){
     var pv = pEls[p].getAttribute('data-pcnt');
     pEls[p].textContent = partCnt[pv] ? partCnt[pv] : '';
   }
-  var sEls = document.querySelectorAll('[data-scnt]');
-  for(var s=0;s<sEls.length;s++){
-    var sv = sEls[s].getAttribute('data-scnt');
-    sEls[s].textContent = stCnt[sv] ? stCnt[sv] : '';
-  }
   var partBtns = document.querySelectorAll('[data-act="filter-part"]');
   for(var i=0;i<partBtns.length;i++){
     partBtns[i].setAttribute('aria-pressed', String(partBtns[i].getAttribute('data-v') === state.filters.part));
   }
-  var stBtns = document.querySelectorAll('[data-act="filter-status"]');
-  for(var j=0;j<stBtns.length;j++){
-    stBtns[j].setAttribute('aria-pressed', String(stBtns[j].getAttribute('data-v') === state.filters.status));
+
+  var stEl = document.getElementById('statusFilter');
+  if(stEl){
+    stEl.innerHTML = '<span class="flabel">STEP</span>' + STAGE_FILTERS.map(function(f){
+      var n = f.key === '전체' ? state.requests.length : (stageCnt[f.key]||0);
+      return '<button class="chip" type="button" data-act="filter-stage" data-v="'+esc(f.key)+'" aria-pressed="'+
+        String(state.filters.stage === f.key)+'">'+esc(f.label)+'<span class="n num">'+(n||'')+'</span></button>';
+    }).join('');
   }
 }
 
 function visibleRequests(){
   var out = state.requests.filter(function(r){
     if(state.filters.part !== '전체' && r.part !== state.filters.part) return false;
-    if(state.filters.status !== '전체' && r.status !== state.filters.status) return false;
+    if(state.filters.stage !== '전체' && stageKeyOf(r) !== state.filters.stage) return false;
     return true;
   });
   out.sort(function(a,b){
@@ -1332,6 +1924,12 @@ function visibleRequests(){
   return out;
 }
 
+function pillHTML(r){
+  var st = stageKeyOf(r);
+  var cls = st === 'lead' || st === 'video' ? 'st-wait' : (STATUS_CLASS[r.status] || 'st-wait');
+  return '<span class="pill '+cls+'">'+esc(statusLabel(r))+'</span>';
+}
+
 function cardHTML(r){
   var days = ddayFor(r);
   var dday = days === null ? '' :
@@ -1339,19 +1937,22 @@ function cardHTML(r){
   var isCancel = r.status === '취소됨';
   var changed = (r.scheduleChanged && r.status !== '취소됨') ? '<span class="badge-change">일정변경</span>' : '';
   var hot = (days !== null && days <= 7) ? ' hot' : '';
+  var rej = (r.status === '반려') ? '<span class="badge-reject">반려</span>' : '';
+  var img = r.scheduleImage ? '<span class="badge-img" title="편성표 첨부">편성표</span>' : '';
   return '<article class="req-card'+(isCancel?' is-cancel':'')+'" role="button" tabindex="0" data-act="open" data-id="'+esc(r.code)+'" aria-label="'+esc(r.advertiser)+' 상세 보기">'+
     '<div class="card-top">'+
       '<span class="tag">'+esc(r.part)+'</span>'+
-      '<span class="pill '+STATUS_CLASS[r.status]+'">'+esc(r.status)+'</span>'+
-      changed+
+      pillHTML(r)+
+      changed + rej + img +
       '<span class="card-code num">'+esc(r.code)+'</span>'+
     '</div>'+
     '<h3 class="card-title">'+esc(r.advertiser)+'</h3>'+
     '<p class="card-sub">'+esc(workLabel(r))+'</p>'+
     '<div class="card-dates">'+
       '<div class="d"><span>캠페인</span><b class="num">'+fmtRange(r.campaignStart, r.campaignEnd)+'</b></div>'+
-      '<div class="d'+hot+'"><span>촬영일</span><b class="num">'+fmtShort(r.shootDate)+'</b></div>'+
+      '<div class="d'+hot+'"><span>촬영 희망</span><b class="num">'+fmtShort(r.shootWish)+'</b></div>'+
       '<div class="d"><span>납품 희망</span><b class="num">'+fmtShort(r.deliveryWish)+'</b></div>'+
+      '<div class="d"><span>촬영일</span><b class="num">'+fmtShort(r.shootDate)+'</b></div>'+
       dday+
     '</div>'+
   '</article>';
@@ -1367,8 +1968,9 @@ function renderList(){
   elListCount.textContent = rows.length + ' / ' + state.requests.length;
   if(!state.requests.length){
     elList.innerHTML = '<div class="empty"><span class="big">*</span>등록된 촬영 요청이 없습니다.<br>'+
-      '<span style="display:inline-block;margin-top:6px;color:var(--muted-2)">＋ 촬영 요청으로 첫 요청을 등록하면 승인 대기로 접수됩니다.</span><br>'+
-      '<button class="link-btn" style="margin-top:10px" type="button" data-act="new-request">＋ 촬영 요청 등록</button></div>';
+      '<span style="display:inline-block;margin-top:6px;color:var(--muted-2)">＋ 촬영 요청으로 첫 요청을 등록하면 팀장 승인 대기로 접수됩니다.</span>'+
+      (canCreate() ? '<br><button class="link-btn" style="margin-top:10px" type="button" data-act="new-request">＋ 촬영 요청 등록</button>' : '')+
+      '</div>';
     return;
   }
   if(!rows.length){
@@ -1379,7 +1981,7 @@ function renderList(){
 }
 
 /* ------------------------------------------------------------------
-   5. calendar
+   6. calendar (월간 · 네이버웍스 스타일 칩) + day detail
 ------------------------------------------------------------------ */
 function eventsMap(){
   var map = {};
@@ -1391,6 +1993,7 @@ function eventsMap(){
   state.requests.forEach(function(r){
     if(r.status === '취소됨') return;
     rangeDates(r.campaignStart, r.campaignEnd).forEach(function(d){ push(d, 'campaign', r); });
+    push(r.shootWish, 'swish', r);
     push(r.shootDate, 'shoot', r);
     push(r.deliveryWish, 'wish', r);
     push(r.actualDelivery, 'actual', r);
@@ -1398,16 +2001,43 @@ function eventsMap(){
   });
   return map;
 }
-
-var DAY_ORDER = ['shoot','wish','actual','yt','campaign'];
+var DAY_ORDER = ['shoot','swish','wish','actual','yt','campaign'];
 function axisOrder(k){ var i = DAY_ORDER.indexOf(k); return i < 0 ? 9 : i; }
+
+/* 같은 날 같은 요청의 여러 축(촬영·납품·업로드)은 한 칩으로 묶는다 */
+function groupDayEvents(evs){
+  var order = [], map = {};
+  evs.forEach(function(e){
+    if(e.axis === 'campaign') return;
+    var k = e.r.code;
+    if(!map[k]){ map[k] = {r:e.r, axes:[]}; order.push(k); }
+    if(map[k].axes.indexOf(e.axis) < 0) map[k].axes.push(e.axis);
+  });
+  var out = order.map(function(k){ return map[k]; });
+  out.forEach(function(g){
+    g.axes.sort(function(a,b){ return axisOrder(a)-axisOrder(b); });
+    g.sortKey = axisOrder(g.axes[0] || 'campaign');
+  });
+  out.sort(function(a,b){
+    if(a.sortKey !== b.sortKey) return a.sortKey - b.sortKey;
+    return String(a.r.advertiser).localeCompare(String(b.r.advertiser));
+  });
+  return out;
+}
+function calEventChip(g){
+  var ax = AXIS_BY_KEY[g.axes[0]];
+  if(!ax) return '';
+  var labels = g.axes.map(function(k){ return AXIS_BY_KEY[k].short; });
+  var txt = '['+g.r.part+'] '+g.r.advertiser+' · '+labels.join('·');
+  return '<span class="cal-ev '+ax.chip+'" title="'+esc(txt)+'">'+esc(txt)+'</span>';
+}
 
 function renderCalendar(){
   var y = state.cal.y, m = state.cal.m;
   var first = new Date(y, m, 1);
   var startDow = first.getDay();
   var dim = new Date(y, m+1, 0).getDate();
-  var prevDim = new Date(y, m, 0).getDate();
+  var prevDim = new Date(y, m-1, 0).getDate();
   var map = eventsMap();
   var today = todayISO();
   var sel = state.selectedDate;
@@ -1423,26 +2053,40 @@ function renderCalendar(){
 
   var cellHTML = cells.map(function(c){
     if(c.out) return '<button type="button" class="cal-cell out" disabled tabindex="-1"><span class="dnum">'+c.day+'</span></button>';
-    var axes = {};
-    c.ev.forEach(function(e){ axes[e.axis] = true; });
-    var bars = AXES.filter(function(a){ return axes[a.key]; })
-      .map(function(a){ return '<i class="'+a.cls+'"></i>'; }).join('');
+    var evs = c.ev.filter(function(e){ return e.axis !== 'campaign'; });
+    var groups = groupDayEvents(evs);
+    var hasCamp = c.ev.some(function(e){ return e.axis === 'campaign'; });
+    var show = groups.slice(0, 3);
+    var rest = groups.length - show.length;
     var cls = 'cal-cell';
     if(c.date === today) cls += ' today';
     if(c.date === sel) cls += ' sel';
     var dow = new Date(y,m,c.day).getDay();
     if(dow === 0) cls += ' sun';
-    var cnt = c.ev.length ? '<span class="cnt">'+c.ev.length+'</span>' : '';
+    var campBar = hasCamp ? '<i class="camp-bar ax-camp"></i>' : '';
     return '<button type="button" class="'+cls+'" data-act="pick-day" data-date="'+c.date+'" '+
-      'aria-label="'+c.day+'일 일정 '+c.ev.length+'건" '+(c.date===sel?'aria-current="date"':'')+'>'+
+      'aria-label="'+c.day+'일 일정 '+groups.length+'건" '+(c.date===sel?'aria-current="date"':'')+'>'+
       '<span class="dnum">'+c.day+'</span>'+
-      '<span class="bars">'+bars+'</span>'+cnt+
+      campBar +
+      '<span class="cal-evs">'+ show.map(calEventChip).join('') +
+        (rest > 0 ? '<span class="cal-more">+'+rest+'</span>' : '') +
+      '</span>'+
     '</button>';
   }).join('');
 
-  var legend = AXES.map(function(a){
+  var legend = CAL_AXES.map(function(a){
     return '<span class="lg"><i class="'+a.cls+'"></i>'+esc(a.label)+'</span>';
   }).join('');
+
+  var seg = '<div class="cal-seg" role="group" aria-label="일정 보기 전환">'+
+    '<button type="button" data-act="cal-view" data-v="month" aria-pressed="'+String(state.calView==='month')+'">월간</button>'+
+    '<button type="button" data-act="cal-view" data-v="tt" aria-pressed="'+String(state.calView==='tt')+'">타임테이블</button>'+
+  '</div>';
+
+  if(state.calView === 'tt'){
+    elCalWrap.innerHTML = seg + renderTimetable();
+    return;
+  }
 
   var html = '<div class="cal">'+
     '<div class="cal-top">'+
@@ -1457,10 +2101,10 @@ function renderCalendar(){
       DOW.map(function(d,i){ return '<div class="cal-dow'+(i===0?' sun':'')+'" role="columnheader">'+d+'</div>'; }).join('')+
       cellHTML+
     '</div>'+
-  '</div>'+
-  renderDayDetail(sel, map);
+    renderDayDetail(sel, map)+
+  '</div>';
 
-  elCalWrap.innerHTML = html;
+  elCalWrap.innerHTML = seg + html;
 }
 
 function renderDayDetail(date, map){
@@ -1477,19 +2121,21 @@ function renderDayDetail(date, map){
   });
   var head = '<div class="day-head"><div><span class="day-date num">'+(d.getMonth()+1)+'월 '+d.getDate()+'일</span>'+
     '<span class="day-dow">'+DOW[d.getDay()]+'요일</span></div>'+
-    '<span class="day-count num">'+ev.length+'건</span></div>';
+    '<div class="day-head-right"><span class="day-count num">'+ev.length+'건</span>'+
+    '<button class="link-btn" type="button" data-act="tt-for" data-date="'+date+'">타임테이블 →</button></div></div>';
 
   if(!ev.length){
     return '<div class="day-detail">'+head+'<div class="day-empty">이 날짜에 잡힌 일정이 없습니다.</div></div>';
   }
-  var items = ev.map(function(e){
-    var ax = null;
-    for(var i=0;i<AXES.length;i++){ if(AXES[i].key === e.axis) ax = AXES[i]; }
-    return '<button type="button" class="day-item" data-act="open" data-id="'+esc(e.r.code)+'">'+
+  var groups = groupDayEvents(ev);
+  var items = groups.map(function(g){
+    var ax = AXIS_BY_KEY[g.axes[0]];
+    var joined = g.axes.map(function(k){ return AXIS_BY_KEY[k].label; }).join(' · ');
+    return '<button type="button" class="day-item" data-act="open" data-id="'+esc(g.r.code)+'">'+
       '<span class="axisbar '+ax.cls+'"></span>'+
-      '<span class="di-main"><span class="di-axis">'+esc(ax.label)+'</span>'+
-      '<span class="di-name">'+esc(e.r.advertiser)+'</span></span>'+
-      '<span class="pill '+STATUS_CLASS[e.r.status]+'">'+esc(e.r.status)+'</span>'+
+      '<span class="di-main"><span class="di-axis">'+esc(joined)+'</span>'+
+      '<span class="di-name">['+esc(g.r.part)+'] '+esc(g.r.advertiser)+'</span></span>'+
+      pillHTML(g.r)+
     '</button>';
   }).join('');
 
@@ -1497,15 +2143,108 @@ function renderDayDetail(date, map){
 }
 
 /* ------------------------------------------------------------------
-   6. drawer (PC slide / mobile sheet)
+   7. timetable (데이별 타임테이블)
 ------------------------------------------------------------------ */
-/* 변경 내역 값 표시: 상태값은 문자열 그대로, 날짜 필드는 날짜 포맷으로 */
+function ttEntries(date){
+  var out = [];
+  state.requests.forEach(function(r){
+    if(r.status === '취소됨') return;
+    function add(axis, time){
+      var def = TT_DEFAULT[axis] || {start:'09:00', end:'10:00'};
+      var st = (time && hhmmToNum(time.start) != null) ? time.start : def.start;
+      var en = (time && hhmmToNum(time.end) != null) ? time.end : def.end;
+      var a = hhmmToNum(st), b = hhmmToNum(en);
+      if(a == null) a = hhmmToNum(def.start);
+      if(b == null || b <= a) b = a + 1;
+      out.push({axis:axis, r:r, start:a, end:b, label:st+'–'+en});
+    }
+    if(r.shootWish === date) add('swish', r.shootWishTime);
+    if(r.shootDate === date) add('shoot', r.shootTime);
+    if(r.deliveryWish === date) add('wish', null);
+    if(r.actualDelivery === date) add('actual', null);
+    if(r.youtubeAvailable === date) add('yt', null);
+  });
+  return out;
+}
+function ttAllDay(date){
+  return state.requests.filter(function(r){
+    if(r.status === '취소됨') return false;
+    return r.campaignStart && r.campaignEnd && r.campaignStart <= date && date <= r.campaignEnd;
+  });
+}
+
+function renderTimetable(){
+  var date = state.ttDate || state.selectedDate || todayISO();
+  var d = parseISO(date);
+  var entries = ttEntries(date);
+  var lanes = ['shoot','swish','wish','actual','yt'];
+  var span = TT_TO - TT_FROM;
+
+  var scale = '<div class="tt-row tt-scale-row"><div class="tt-lane-label"></div><div class="tt-scale">';
+  for(var h=TT_FROM; h<TT_TO; h++){
+    scale += '<span>'+pad(h)+'</span>';
+  }
+  scale += '</div></div>';
+
+  var lanesHTML = lanes.map(function(key){
+    var ax = AXIS_BY_KEY[key];
+    var items = entries.filter(function(e){ return e.axis === key; });
+    var blocks = items.map(function(e){
+      var left = Math.max(0, (e.start - TT_FROM) / span * 100);
+      var width = Math.min(100 - left, Math.max(3, (e.end - e.start) / span * 100));
+      var txt = '['+e.r.part+'] '+e.r.advertiser;
+      return '<button type="button" class="tt-block '+ax.chip+'" style="left:'+left.toFixed(2)+'%;width:'+width.toFixed(2)+'%" '+
+        'data-act="open" data-id="'+esc(e.r.code)+'" title="'+esc(txt+' · '+ax.label+' '+e.label)+'">'+
+        '<span class="tt-b-name">'+esc(txt)+'</span>'+
+        '<span class="tt-b-time num">'+esc(e.label)+'</span>'+
+      '</button>';
+    }).join('');
+    return '<div class="tt-row">'+
+      '<div class="tt-lane-label"><i class="'+ax.cls+'"></i>'+esc(ax.lane)+'</div>'+
+      '<div class="tt-track">'+blocks+(items.length?'':'<span class="tt-empty">–</span>')+'</div>'+
+    '</div>';
+  }).join('');
+
+  var all = ttAllDay(date);
+  var allHTML = '<div class="tt-allday"><span class="al-lb">종일 · 캠페인</span>'+
+    (all.length ? all.map(function(r){
+      return '<button type="button" class="tt-allchip" data-act="open" data-id="'+esc(r.code)+'">'+
+        '['+esc(r.part)+'] '+esc(r.advertiser)+' · '+fmtRange(r.campaignStart, r.campaignEnd)+
+      '</button>';
+    }).join('') : '<span class="tt-none">캠페인 기간에 포함된 요청이 없습니다.</span>')+
+  '</div>';
+
+  return '<div class="tt">'+
+    '<div class="tt-top">'+
+      '<div class="tt-datewrap"><span class="tt-date num">'+(d.getMonth()+1)+'월 '+d.getDate()+'일</span>'+
+        '<span class="tt-dow">'+DOW[d.getDay()]+'요일</span>'+
+        '<input type="date" class="tt-dateinput" id="ttDateInput" value="'+date+'" aria-label="타임테이블 날짜">'+
+      '</div>'+
+      '<div class="tt-nav">'+
+        '<button class="icon-btn" type="button" data-act="tt-prev" aria-label="이전 날">‹</button>'+
+        '<button class="icon-btn" type="button" data-act="tt-next" aria-label="다음 날">›</button>'+
+        '<button class="btn btn-sm btn-ghost" type="button" data-act="tt-today">오늘</button>'+
+      '</div>'+
+    '</div>'+
+    allHTML +
+    '<div class="tt-grid">'+scale+lanesHTML+'</div>'+
+    '<p class="tt-note">시간대는 일정 축별 기본값(촬영 오전 · 납품 오후)입니다. 요청서에 촬영 희망 시간을 적으면 그 시간으로 표시됩니다.</p>'+
+  '</div>';
+}
+
+/* ------------------------------------------------------------------
+   8. drawer (PC slide / mobile sheet)
+------------------------------------------------------------------ */
 function isStatusValue(key, val){
   if(key === 'status') return true;
   return val != null && val !== '' && STATUSES.indexOf(String(val)) >= 0;
 }
+function isRawValue(key){
+  return key === 'status' || key === 'work' || key === 'workDetail' || key === 'workEtc' || key === 'scheduleImage';
+}
 function fmtChangeVal(key, val){
   if(val == null || val === '') return '미정';
+  if(isRawValue(key)) return String(val);
   if(isStatusValue(key, val)) return String(val);
   return fmtDotOr(val, '미정');
 }
@@ -1518,22 +2257,21 @@ function changesHTML(changes){
   }).join('');
 }
 
+var TYPE_CLASS = {
+  '승인':'approve','반려':'reject','일정 변경':'schedule','일정 조율':'schedule',
+  '촬영 취소':'cancel','상태 변경':'status','등록':'write','수정':'edit'
+};
 function timelineHTML(r){
-  var list = (r.history || []).slice().sort(function(a,b){
-    return String(b.at).localeCompare(String(a.at));
-  });
+  var list = (r.history || []).filter(function(h){ return h && h.type !== '__meta'; })
+    .slice().sort(function(a,b){ return String(b.at).localeCompare(String(a.at)); });
   if(!list.length) return '<p class="day-empty">기록이 없습니다.</p>';
   return '<ol class="timeline">'+list.map(function(h){
-    var typeCls = '';
-    if(h.type === '승인') typeCls = 't-approve';
-    else if(h.type === '일정 변경' || h.type === '일정 조율') typeCls = 't-schedule';
-    else if(h.type === '촬영 취소') typeCls = 't-cancel';
-    else if(h.type === '상태 변경') typeCls = 't-status';
-    var badgeCls = typeCls ? typeCls.replace('t-','') : '';
+    var badgeCls = TYPE_CLASS[h.type] || '';
+    var cls = badgeCls ? 't-'+badgeCls : '';
     var changes = changesHTML(h.changes);
     var note = h.note ? '<p class="reason"><b>메모</b>'+esc(h.note)+'</p>' : '';
     var reason = h.reason ? '<p class="reason"><b>사유</b>'+esc(h.reason)+'</p>' : '';
-    return '<li class="'+typeCls+'">'+
+    return '<li class="'+cls+'">'+
       '<div class="tl-top">'+
         '<span class="tl-type '+badgeCls+'">'+esc(h.type)+'</span>'+
         '<span class="tl-time num">'+fmtDateTime(h.at)+'</span>'+
@@ -1545,6 +2283,122 @@ function timelineHTML(r){
   }).join('')+'</ol>';
 }
 
+function stepperHTML(r){
+  var st = stageOf(r);
+  var rejected = (r.status === '반려');
+  var rej = rejectedInfo(r);
+  var rejStage = (rej && rej.stage) ? rej.stage : st;
+  var canceled = (r.status === '취소됨');
+  var m = r.meta || {};
+  var html = STEPS.map(function(s){
+    var cls = 'pending';
+    if(canceled){
+      cls = s.n < st ? 'done' : (s.n === st ? 'current' : 'pending');
+    } else if(rejected){
+      cls = s.n < rejStage ? 'done' : (s.n === rejStage ? 'rejected' : 'pending');
+    } else if(r.status === '승인 대기'){
+      cls = s.n < st ? 'done' : (s.n === st ? 'current' : 'pending');
+    } else {
+      cls = 'done';
+    }
+    var sub = s.sub;
+    if(cls === 'done'){
+      if(s.n === 2 && m.approvedLeadAt) sub = fmtDateTime(m.approvedLeadAt)+' 승인';
+      else if(s.n === 3 && m.approvedFinalAt) sub = fmtDateTime(m.approvedFinalAt)+' 승인';
+      else sub = '완료';
+    } else if(cls === 'current'){
+      sub = (s.n === 1) ? '팀장 승인 대기' : '영상팀 최종 승인 대기';
+    } else if(cls === 'rejected'){
+      sub = '반려';
+    } else {
+      sub = '대기';
+    }
+    return '<div class="stp '+cls+'">'+
+      '<span class="bar"></span>'+
+      '<span class="lb">'+(s.n)+'. '+esc(s.title)+'</span>'+
+      '<span class="sn">'+esc(sub)+'</span>'+
+    '</div>';
+  }).join('');
+  var rejBox = '';
+  if(rejected && rej){
+    rejBox = '<div class="rej-box"><b>반려 사유</b> '+esc(rej.reason || '')+
+      '<span class="rej-by">'+esc(rej.by || '')+' · '+fmtDateTime(rej.at)+'</span></div>';
+  }
+  return '<div class="stepper" aria-label="결재선">'+html+'</div>'+rejBox;
+}
+
+function imageBlock(r){
+  if(!r.scheduleImage){
+    return '<div class="img-empty">등록된 편성표 이미지가 없습니다.</div>';
+  }
+  return '<div class="img-card">'+
+    '<img class="img-thumb" src="'+esc(r.scheduleImage)+'" alt="편성표 미리보기" data-act="img-view" data-id="'+esc(r.code)+'">'+
+    '<div class="img-meta"><b>'+esc(r.scheduleImageName || '편성표 이미지')+'</b>'+
+      '<span>클릭하면 크게 볼 수 있습니다.</span>'+
+      '<button class="btn btn-sm btn-ghost" type="button" data-act="img-view" data-id="'+esc(r.code)+'">크게 보기</button>'+
+    '</div>'+
+  '</div>';
+}
+
+function drawerActions(r){
+  var acts = [];
+  var st = stageOf(r);
+  if(r.status === '취소됨'){
+    return '<span class="perm-note">취소된 요청입니다. 기록만 보관됩니다.</span>';
+  }
+  if(canEdit(r)){
+    acts.push('<button class="btn btn-ghost" type="button" data-act="edit" data-id="'+esc(r.code)+'">요청서 수정</button>');
+  }
+  if(r.status === '반려'){
+    if(isVideo()){
+      acts.push('<span class="perm-note">반려된 요청입니다. OOH팀이 수정 후 재상신합니다.</span>');
+    } else {
+      acts.push('<span class="perm-note">반려 사유를 확인하고 요청서를 수정해 재상신하세요.</span>');
+    }
+    return acts.join('');
+  }
+  if(st === 1 && r.status === '승인 대기'){
+    if(canLeadApprove()){
+      acts.push('<button class="btn btn-primary" type="button" data-act="lead-approve" data-id="'+esc(r.code)+'">1차 승인</button>');
+      acts.push('<button class="btn btn-danger" type="button" data-act="reject" data-id="'+esc(r.code)+'">반려</button>');
+    } else if(isVideo()){
+      acts.push('<span class="perm-note">팀장 1차 승인 후 최종 승인할 수 있습니다.</span>');
+    } else {
+      acts.push('<span class="perm-note">팀장 1차 승인을 기다리는 중입니다. 결재 승인 권한이 없습니다.</span>');
+    }
+    return acts.join('');
+  }
+  if(st === 2 && r.status === '승인 대기'){
+    if(canFinalApprove()){
+      acts.push('<button class="btn btn-primary" type="button" data-act="final-approve" data-id="'+esc(r.code)+'">최종 승인</button>');
+      acts.push('<button class="btn btn-danger" type="button" data-act="reject" data-id="'+esc(r.code)+'">반려</button>');
+    } else if(isLead()){
+      acts.push('<span class="perm-note">1차 승인 완료 · 영상팀 최종 승인을 기다리는 중입니다.</span>');
+    } else {
+      acts.push('<span class="perm-note">영상팀 최종 승인을 기다리는 중입니다.</span>');
+    }
+    return acts.join('');
+  }
+  /* 최종 승인 이후 */
+  if(canChangeStatus()){
+    acts.push('<button class="btn btn-ghost" type="button" data-act="change-status" data-id="'+esc(r.code)+'">상태 변경</button>');
+  }
+  if(canSchedule()){
+    acts.push('<button class="btn btn-ghost" type="button" data-act="change-schedule" data-id="'+esc(r.code)+'">일정 변경</button>');
+  }
+  if(canCancel() && r.status !== '납품 완료'){
+    acts.push('<button class="btn btn-danger" type="button" data-act="cancel-shoot" data-id="'+esc(r.code)+'">촬영 취소</button>');
+  }
+  if(!acts.length){
+    if(isOoh() || isLead()){
+      acts.push('<span class="perm-note">영상팀이 진행 중인 요청입니다 · 조회만 가능합니다.</span>');
+    } else {
+      acts.push('<span class="perm-note">종료된 요청입니다. 기록만 보관됩니다.</span>');
+    }
+  }
+  return acts.join('');
+}
+
 function drawerHTML(r){
   var changed = (r.scheduleChanged && r.status !== '취소됨') ? '<span class="badge-change">일정변경</span>' : '';
   var prop = r.proposalUrl ?
@@ -1552,40 +2406,36 @@ function drawerHTML(r){
     '<b style="color:var(--muted-2)">없음</b>';
   var note = r.note ? esc(r.note) : '<span style="color:var(--muted-2)">비고 없음</span>';
   var place = r.place ? esc(r.place) : '<span style="color:var(--muted-2)">미입력</span>';
-  var isWait = r.status === '승인 대기';
   var isCancel = r.status === '취소됨';
-  var canCancel = !isCancel && r.status !== '납품 완료';
+  var isVideoRole = isVideo();
 
-  var actions = [];
-  if(isWait){
-    actions.push('<button class="btn btn-primary" type="button" data-act="approve" data-id="'+esc(r.code)+'">승인</button>');
-  }
-  if(!isCancel){
-    actions.push('<button class="btn btn-ghost" type="button" data-act="change-status" data-id="'+esc(r.code)+'">상태 변경</button>');
-    actions.push('<button class="btn btn-ghost" type="button" data-act="change-schedule" data-id="'+esc(r.code)+'">일정 변경</button>');
-  }
-  if(canCancel){
-    actions.push('<button class="btn btn-danger" type="button" data-act="cancel-shoot" data-id="'+esc(r.code)+'">촬영 취소</button>');
-  }
-  if(!actions.length){
-    actions.push('<span style="font-size:11px;color:var(--muted-2)">종료된 요청입니다. 기록만 보관됩니다.</span>');
-  }
+  var wishTime = (r.shootWishTime && r.shootWishTime.start)
+    ? ' <span class="time-chip num">'+esc(r.shootWishTime.start)+'–'+esc(r.shootWishTime.end||'')+'</span>' : '';
+  var shootTime = (r.shootTime && r.shootTime.start)
+    ? ' <span class="time-chip num">'+esc(r.shootTime.start)+'–'+esc(r.shootTime.end||'')+'</span>' : '';
 
-  var hint = isWait
-    ? '승인 전 저장하면 조율안으로 기록됩니다.'
-    : (isCancel ? '취소된 요청입니다.' : '승인된 일정을 바꾸면 사유를 남겨야 합니다.');
+  var schedFields = isVideoRole
+    ? '<label class="field"><span>촬영일</span><input type="date" id="fShoot" value="'+esc(r.shootDate||'')+'"></label>'+
+      '<div class="row2 time-row"><input type="time" id="fShootStart" value="'+esc((r.shootTime&&r.shootTime.start)||'')+'" aria-label="촬영 시작 시간">'+
+      '<span class="tilde">–</span><input type="time" id="fShootEnd" value="'+esc((r.shootTime&&r.shootTime.end)||'')+'" aria-label="촬영 종료 시간"></div>'+
+      '<label class="field"><span>실제 납품일</span><input type="date" id="fActual" value="'+esc(r.actualDelivery||'')+'"></label>'+
+      '<label class="field"><span>유튜브 업로드 가능일</span><input type="date" id="fYt" value="'+esc(r.youtubeAvailable||'')+'"></label>'
+    : '<div class="kv"><span>촬영일</span><b class="num">'+fmtDotOr(r.shootDate,'미정')+shootTime+'</b></div>'+
+      '<div class="kv"><span>실제 납품일</span><b class="num">'+fmtDotOr(r.actualDelivery,'미정')+'</b></div>'+
+      '<div class="kv"><span>유튜브 업로드 가능일</span><b class="num">'+fmtDotOr(r.youtubeAvailable,'미정')+'</b></div>';
 
   return '<div class="drawer-head">'+
       '<div class="drawer-topline">'+
         '<span class="tag">'+esc(r.part)+'</span>'+
-        '<span class="pill '+STATUS_CLASS[r.status]+'">'+esc(r.status)+'</span>'+
+        pillHTML(r)+
         changed+
         '<button class="icon-btn" type="button" data-act="close-drawer" aria-label="상세 닫기">✕</button>'+
       '</div>'+
       '<h2 class="drawer-name" id="drawerName">'+esc(r.advertiser)+'</h2>'+
       '<div class="drawer-sub num">'+esc(r.code)+' · 등록 '+fmtDot((r.createdAt||'').slice(0,10))+' · 최근 수정 '+fmtDateTime(r.updatedAt)+'</div>'+
+      stepperHTML(r)+
       '<div class="drawer-facts">'+
-        '<div class="fk"><span>요청 작업</span><b>'+esc((r.works||[]).join(' · ') || '미지정')+'</b></div>'+
+        '<div class="fk wide"><span>요청 작업 · 세부 목적</span><b>'+esc(workOf(r))+'</b></div>'+
         '<div class="fk"><span>비율 / 영상 시간</span><b>'+esc((r.ratio === '직접 입력' ? (r.ratioCustom||'직접 입력') : r.ratio) || '미정')+' · '+esc((r.duration === '직접 입력' ? (r.durationCustom||'직접 입력') : r.duration) || '미정')+'</b></div>'+
         '<div class="fk"><span>캠페인 장소 · 매체명</span><b>'+place+'</b></div>'+
         '<div class="fk"><span>제안서 링크</span>'+prop+'</div>'+
@@ -1594,29 +2444,34 @@ function drawerHTML(r){
     '</div>'+
     '<div class="drawer-body">'+
       '<section class="dsection">'+
-        '<div class="dsec-head"><h3 class="dsec-title"><span class="st">*</span>일정 조율</h3><span class="dsec-hint">'+esc(hint)+'</span></div>'+
+        '<div class="dsec-head"><h3 class="dsec-title"><span class="st">*</span>편성표 확인</h3><span class="dsec-hint">OOH팀 첨부</span></div>'+
+        imageBlock(r)+
+      '</section>'+
+      '<section class="dsection">'+
+        '<div class="dsec-head"><h3 class="dsec-title"><span class="st">*</span>일정 조율</h3><span class="dsec-hint">'+
+          (isVideoRole ? '영상팀이 확정 일정을 입력합니다' : '영상팀 확정 일정')+'</span></div>'+
         '<div class="sched-cols">'+
           '<div class="sched-col ooh">'+
             '<div class="col-label"><span class="dot"></span>OOH팀 희망일</div>'+
             '<div class="kv"><span>캠페인 기간</span><b class="num">'+fmtDotOr(r.campaignStart,'미정')+' – '+fmtDotOr(r.campaignEnd,'미정')+'</b></div>'+
+            '<div class="kv"><span>촬영 희망일</span><b class="num">'+fmtDotOr(r.shootWish,'미정')+wishTime+'</b></div>'+
             '<div class="kv"><span>납품 희망일</span><b class="num">'+fmtDotOr(r.deliveryWish,'미정')+'</b></div>'+
           '</div>'+
           '<div class="sched-col team">'+
-            '<div class="col-label"><span class="dot"></span>영상팀 조율 일정</div>'+
-            '<label class="field"><span>촬영일</span><input type="date" id="fShoot" value="'+esc(r.shootDate||'')+'"></label>'+
-            '<label class="field"><span>실제 납품일</span><input type="date" id="fActual" value="'+esc(r.actualDelivery||'')+'"></label>'+
-            '<label class="field"><span>유튜브 업로드 가능일</span><input type="date" id="fYt" value="'+esc(r.youtubeAvailable||'')+'"></label>'+
+            '<div class="col-label"><span class="dot"></span>영상팀 확정 일정</div>'+
+            schedFields+
           '</div>'+
         '</div>'+
-        (isCancel ? '' : '<div class="sched-actions"><button class="btn btn-sm btn-ghost" type="button" data-act="save-coord" data-id="'+esc(r.code)+'">조율 일정 저장</button></div>')+
+        ((isVideoRole && !isCancel) ? '<div class="sched-actions"><button class="btn btn-sm btn-ghost" type="button" data-act="save-coord" data-id="'+esc(r.code)+'">조율 일정 저장</button></div>' : '')+
       '</section>'+
       '<section class="dsection">'+
-        '<div class="dsec-head"><h3 class="dsec-title">진행 액션</h3></div>'+
-        '<div class="actions-grid">'+actions.join('')+'</div>'+
-        '<p class="actions-note">상태 흐름 · 승인 대기 → 촬영 예정 → 촬영 완료 → 납품 완료. 승인된 일정이 바뀌거나 취소되면 사유와 함께 타임라인에 남습니다.</p>'+
+        '<div class="dsec-head"><h3 class="dsec-title">진행 액션</h3><span class="dsec-hint">현재 역할 · '+esc(roleInfo()?roleInfo().label:'')+'</span></div>'+
+        '<div class="actions-grid">'+drawerActions(r)+'</div>'+
+        '<p class="actions-note">결재선 · 파트 매니저 작성 → 팀장 1차 승인 → 영상팀 최종 승인. 최종 승인 시 촬영일·납품일이 확정되고 일정표에 반영됩니다.</p>'+
       '</section>'+
       '<section class="dsection">'+
-        '<div class="dsec-head"><h3 class="dsec-title">변경 히스토리</h3><span class="dsec-hint">최신순 · '+(r.history||[]).length+'건</span></div>'+
+        '<div class="dsec-head"><h3 class="dsec-title">변경 히스토리</h3><span class="dsec-hint">최신순 · '+
+          (r.history||[]).filter(function(h){return h.type!=='__meta';}).length+'건</span></div>'+
         timelineHTML(r)+
       '</section>'+
     '</div>';
@@ -1657,7 +2512,7 @@ function closeDrawer(){
 }
 
 /* ------------------------------------------------------------------
-   7. modal plumbing
+   9. modal plumbing
 ------------------------------------------------------------------ */
 function openModal(o){
   elModalEyebrow.textContent = o.eyebrow || 'BPCO OOH*PRODUCTION';
@@ -1700,7 +2555,7 @@ function toast(msg){
   elToast.innerHTML = '<span class="st">*</span>'+esc(msg);
   elToast.classList.add('show');
   clearTimeout(toast._t);
-  toast._t = setTimeout(function(){ elToast.classList.remove('show'); }, 2600);
+  toast._t = setTimeout(function(){ elToast.classList.remove('show'); }, 2800);
 }
 function fieldVal(sel){
   var el = document.querySelector(sel);
@@ -1715,71 +2570,48 @@ function clearErrs(){
   for(var i=0;i<els.length;i++) els[i].hidden = true;
 }
 
-/* ------------------------------------------------------------------
-   8. actions — filters, nav, calendar
------------------------------------------------------------------- */
-function setView(v){
-  document.body.setAttribute('data-view', v);
-  var tabs = document.querySelectorAll('[data-act="view"]');
-  for(var i=0;i<tabs.length;i++){
-    tabs[i].setAttribute('aria-current', String(tabs[i].getAttribute('data-v') === v));
-  }
-  if(window.matchMedia('(max-width: 900px)').matches){
-    if(v === 'cal'){
-      var panel = document.querySelector('.cal-panel');
-      if(panel) panel.scrollIntoView({block:'start', behavior:'smooth'});
-    } else {
-      window.scrollTo({top:0, behavior:'smooth'});
-    }
-  }
-}
-
-function pickDay(date){
-  state.selectedDate = date;
-  renderCalendar();
-  if(window.matchMedia('(max-width: 900px)').matches){
-    var dd = document.querySelector('.day-detail');
-    if(dd) setTimeout(function(){ dd.scrollIntoView({block:'center', behavior:'smooth'}); }, 40);
-  }
-}
-
-function shiftMonth(delta){
-  var y = state.cal.y, m = state.cal.m + delta;
-  if(m < 0){ m = 11; y--; }
-  if(m > 11){ m = 0; y++; }
-  state.cal.y = y; state.cal.m = m;
-  var sel = state.selectedDate ? parseISO(state.selectedDate) : null;
-  if(sel && (sel.getFullYear() !== y || sel.getMonth() !== m)){
-    state.selectedDate = isoOf(y, m, 1);
-  }
-  renderCalendar();
+function openImage(code){
+  var r = getReq(code);
+  if(!r || !r.scheduleImage){ toast('편성표 이미지가 없습니다'); return; }
+  openModal({
+    wide: true,
+    eyebrow: 'SCHEDULE SHEET · ' + r.code,
+    title: r.scheduleImageName || '편성표 이미지',
+    sub: r.advertiser + ' · ' + r.part,
+    body: '<div class="lightbox"><img src="'+esc(r.scheduleImage)+'" alt="편성표 원본"></div>',
+    foot: '<span class="foot-note">클릭해서 닫을 수 있습니다</span>'+
+          '<button class="btn btn-ghost" type="button" data-act="modal-close">닫기</button>'
+  });
 }
 
 /* ------------------------------------------------------------------
-   9. request form
+   10. request form (등록 · 수정)
 ------------------------------------------------------------------ */
-function chipRadio(name, value, groupClass){
+function chipRadio(name, value, groupClass, checked){
   var id = 'c_'+name+'_'+value.replace(/[^a-zA-Z0-9가-힣]/g,'');
   return '<label class="fchip '+(groupClass||'')+'">'+
-    '<input type="radio" name="'+name+'" id="'+id+'" value="'+esc(value)+'">'+
-    '<span class="face">'+esc(value)+'</span></label>';
-}
-function chipCheck(name, value){
-  var id = 'k_'+name+'_'+value.replace(/[^a-zA-Z0-9가-힣]/g,'');
-  return '<label class="fchip">'+
-    '<input type="checkbox" name="'+name+'" id="'+id+'" value="'+esc(value)+'">'+
+    '<input type="radio" name="'+name+'" id="'+id+'" value="'+esc(value)+'"'+(checked?' checked':'')+'>'+
     '<span class="face">'+esc(value)+'</span></label>';
 }
 
-function requestFormHTML(){
-  var partChips = PARTS.map(function(p){ return chipRadio('part', p, 'part'); }).join('');
-  var workChips = WORKS.map(function(w){ return chipCheck('works', w); }).join('');
-  var ratioChips = RATIOS.map(function(v){ return chipRadio('ratio', v); }).join('') + chipRadio('ratio','직접 입력');
-  var durChips = DURATIONS.map(function(v){ return chipRadio('duration', v); }).join('') + chipRadio('duration','직접 입력');
+function detailOptionsHTML(work, selDetail, etcVal){
+  if(!work) return '<span class="form-hint inline">요청 작업을 먼저 선택해 주세요.</span>';
+  var opts = WORK_DETAILS[work] || [];
+  if(work === '기타'){
+    return '<input type="text" id="fWorkEtc" class="inline-input" placeholder="구체적인 요청 목적을 입력하세요" value="'+esc(etcVal||'')+'">';
+  }
+  return opts.map(function(o){ return chipRadio('workDetail', o, '', selDetail === o); }).join('');
+}
+
+function requestFormHTML(v, editing){
+  var partChips = PARTS.map(function(p){ return chipRadio('part', p, 'part', v.part === p); }).join('');
+  var workChips = WORKS.map(function(w){ return chipRadio('work', w, '', v.work === w); }).join('');
+  var ratioChips = RATIOS.map(function(x){ return chipRadio('ratio', x, '', v.ratio === x); }).join('') + chipRadio('ratio','직접 입력','',v.ratio==='직접 입력');
+  var durChips = DURATIONS.map(function(x){ return chipRadio('duration', x, '', v.duration === x); }).join('') + chipRadio('duration','직접 입력','',v.duration==='직접 입력');
 
   return '<form id="reqForm" novalidate>'+
     '<div class="form-sec">'+
-      '<div class="form-sec-head"><span class="step">01</span><h3>기본 정보</h3><span class="form-hint">필수 5개 · 약 10초</span></div>'+
+      '<div class="form-sec-head"><span class="step">01</span><h3>기본 정보</h3><span class="form-hint">필수 6개 · 약 20초</span></div>'+
       '<div class="frow">'+
         '<span class="flabel">파트 <em>*</em></span>'+
         '<div class="chipset">'+partChips+'</div>'+
@@ -1787,27 +2619,43 @@ function requestFormHTML(){
       '</div>'+
       '<div class="frow">'+
         '<label class="flabel" for="fAdvertiser">광고주명 <em>*</em></label>'+
-        '<input type="text" id="fAdvertiser" placeholder="예) 스코플리(Scopely)" autocomplete="off">'+
+        '<input type="text" id="fAdvertiser" placeholder="예) 스코플리(Scopely)" autocomplete="off" value="'+esc(v.advertiser||'')+'">'+
         '<p class="err" data-err="advertiser" hidden>광고주명을 입력해 주세요.</p>'+
       '</div>'+
       '<div class="frow">'+
         '<span class="flabel">캠페인 기간 <em>*</em></span>'+
         '<div class="row2">'+
-          '<input type="date" id="fStart" aria-label="캠페인 시작일">'+
+          '<input type="date" id="fStart" aria-label="캠페인 시작일" value="'+esc(v.campaignStart||'')+'">'+
           '<span class="tilde">–</span>'+
-          '<input type="date" id="fEnd" aria-label="캠페인 종료일">'+
+          '<input type="date" id="fEnd" aria-label="캠페인 종료일" value="'+esc(v.campaignEnd||'')+'">'+
         '</div>'+
         '<p class="err" data-err="campaign" hidden>시작일과 종료일을 확인해 주세요.</p>'+
       '</div>'+
       '<div class="frow">'+
-        '<span class="flabel">요청 작업 <em>*</em></span>'+
-        '<div class="chipset">'+workChips+'</div>'+
-        '<p class="err" data-err="works" hidden>요청 작업을 하나 이상 선택해 주세요.</p>'+
+        '<span class="flabel">요청 작업 <em>*</em> <span class="flabel-note">1개만 선택</span></span>'+
+        '<div class="chipset" id="workSet">'+workChips+'</div>'+
+        '<p class="err" data-err="work" hidden>요청 작업을 선택해 주세요.</p>'+
+      '</div>'+
+      '<div class="frow" id="detailRow">'+
+        '<span class="flabel">세부 목적 <em>*</em> <span class="flabel-note">1개만 선택</span></span>'+
+        '<div class="chipset" id="detailWrap">'+detailOptionsHTML(v.work, v.workDetail, v.workEtc)+'</div>'+
+        '<p class="err" data-err="detail" hidden>세부 목적을 선택하거나 입력해 주세요.</p>'+
+      '</div>'+
+      '<div class="frow">'+
+        '<label class="flabel" for="fShootWish">촬영 희망일 <em>*</em></label>'+
+        '<input type="date" id="fShootWish" value="'+esc(v.shootWish||'')+'">'+
+        '<div class="row2 time-row">'+
+          '<input type="time" id="fShootWishStart" value="'+esc((v.shootWishTime&&v.shootWishTime.start)||'')+'" aria-label="촬영 희망 시작 시간">'+
+          '<span class="tilde">–</span>'+
+          '<input type="time" id="fShootWishEnd" value="'+esc((v.shootWishTime&&v.shootWishTime.end)||'')+'" aria-label="촬영 희망 종료 시간">'+
+        '</div>'+
+        '<p class="err" data-err="shootWish" hidden>촬영 희망일을 선택해 주세요.</p>'+
       '</div>'+
       '<div class="frow">'+
         '<label class="flabel" for="fWish">납품 희망일 <em>*</em></label>'+
-        '<input type="date" id="fWish">'+
+        '<input type="date" id="fWish" value="'+esc(v.deliveryWish||'')+'">'+
         '<p class="err" data-err="wish" hidden>납품 희망일을 선택해 주세요.</p>'+
+        '<p class="err" data-err="order" hidden>촬영 희망일이 납품 희망일보다 늦을 수 없습니다.</p>'+
       '</div>'+
     '</div>'+
     '<div class="form-sec">'+
@@ -1815,85 +2663,214 @@ function requestFormHTML(){
       '<div class="frow">'+
         '<span class="flabel">비율</span>'+
         '<div class="chipset" id="ratioSet">'+ratioChips+'</div>'+
-        '<input class="inline-input" type="text" id="fRatioCustom" placeholder="예) 2.39:1" hidden aria-label="비율 직접 입력">'+
+        '<input class="inline-input" type="text" id="fRatioCustom" placeholder="예) 2.39:1" value="'+esc(v.ratioCustom||'')+'" '+(v.ratio==='직접 입력'?'':'hidden')+' aria-label="비율 직접 입력">'+
       '</div>'+
       '<div class="frow">'+
         '<span class="flabel">영상 시간</span>'+
         '<div class="chipset" id="durSet">'+durChips+'</div>'+
-        '<input class="inline-input" type="text" id="fDurCustom" placeholder="예) 45초" hidden aria-label="영상 시간 직접 입력">'+
+        '<input class="inline-input" type="text" id="fDurCustom" placeholder="예) 45초" value="'+esc(v.durationCustom||'')+'" '+(v.duration==='직접 입력'?'':'hidden')+' aria-label="영상 시간 직접 입력">'+
+      '</div>'+
+    '</div>'+
+    '<div class="form-sec">'+
+      '<div class="form-sec-head"><span class="step">03</span><h3>편성표 이미지</h3><span class="form-hint">OOH팀 첨부 · 선택</span></div>'+
+      '<div class="att-box">'+
+        '<div class="att-btns">'+
+          '<label class="btn btn-sm btn-ghost att-file">파일 선택<input type="file" id="fImgFile" accept="image/*"></label>'+
+          '<input type="url" id="fImgUrl" placeholder="또는 이미지 URL" value="'+esc((v.scheduleImage&&v.scheduleImage.indexOf('data:')!==0)?v.scheduleImage:'')+'">'+
+        '</div>'+
+        '<div class="att-prevbox" id="imgPrev"></div>'+
+        '<p class="att-hint">파일은 자동으로 압축되어 저장됩니다. 상세 화면에서 미리보기·크게 보기가 됩니다.</p>'+
       '</div>'+
     '</div>'+
     '<details class="extra">'+
-      '<summary><span class="step">03</span> 추가 정보 <span class="sum-hint">장소·매체 / 제안서 / 비고</span></summary>'+
+      '<summary><span class="step">04</span> 추가 정보 <span class="sum-hint">장소·매체 / 제안서 / 비고</span></summary>'+
       '<div class="extra-body">'+
         '<div class="frow" style="margin-top:10px">'+
           '<label class="flabel" for="fPlace">캠페인 장소 · 매체명</label>'+
-          '<input type="text" id="fPlace" placeholder="예) 서울 성수 · 디지털 사이니지">'+
+          '<input type="text" id="fPlace" placeholder="예) 서울 성수 · 디지털 사이니지" value="'+esc(v.place||'')+'">'+
         '</div>'+
         '<div class="frow">'+
           '<label class="flabel" for="fProposal">제안서 링크</label>'+
-          '<input type="url" id="fProposal" placeholder="https://">'+
+          '<input type="url" id="fProposal" placeholder="https://" value="'+esc(v.proposalUrl||'')+'">'+
         '</div>'+
         '<div class="frow" style="margin-bottom:2px">'+
           '<label class="flabel" for="fNote">OOH팀 비고</label>'+
-          '<textarea id="fNote" rows="3" placeholder="현장 조건, 촬영 희망 시간대 등"></textarea>'+
+          '<textarea id="fNote" rows="3" placeholder="현장 조건, 촬영 희망 시간대 등">'+esc(v.note||'')+'</textarea>'+
         '</div>'+
       '</div>'+
     '</details>'+
     '<p style="font-size:10.5px;color:var(--muted);margin-top:12px;line-height:1.5">'+
-      '* 등록 후 상태는 <b>승인 대기</b>로 시작합니다. 영상팀이 일정을 조율해 승인하면 <b>촬영 예정</b>으로 바뀝니다.'+
+      '* 등록 후 <b>팀장 승인 대기</b>로 접수됩니다. 팀장 1차 승인 → 영상팀 최종 승인 순으로 진행됩니다.'+
     '</p>'+
   '</form>';
 }
 
-function openRequestSheet(){
+function paintFormImage(){
+  var box = document.getElementById('imgPrev');
+  if(!box) return;
+  if(!state.formImage){
+    box.innerHTML = '<span class="att-empty">첨부된 편성표가 없습니다.</span>';
+    return;
+  }
+  var kb = Math.round(state.formImage.length * 0.75 / 1024);
+  box.innerHTML = '<img class="att-prev" src="'+esc(state.formImage)+'" alt="편성표 미리보기">'+
+    '<div class="att-meta"><b>'+esc(state.formImageName || '편성표 이미지')+'</b>'+
+    '<span class="num">약 '+kb+'KB</span>'+
+    '<button class="link-btn" type="button" data-act="img-clear">삭제</button></div>';
+}
+
+function compressImage(file){
+  return new Promise(function(resolve, reject){
+    var reader = new FileReader();
+    reader.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        try{
+          var maxDim = 1400, w = img.width, h = img.height;
+          if(Math.max(w,h) > maxDim){
+            var s = maxDim / Math.max(w,h);
+            w = Math.round(w*s); h = Math.round(h*s);
+          }
+          var c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          var g = c.getContext('2d');
+          g.fillStyle = '#fff'; g.fillRect(0,0,w,h);
+          g.drawImage(img, 0, 0, w, h);
+          var q = 0.8, out = c.toDataURL('image/jpeg', q), guard = 0;
+          while(out.length > 380000 && guard < 6){
+            q -= 0.12;
+            out = c.toDataURL('image/jpeg', q);
+            guard++;
+          }
+          resolve(out);
+        }catch(e){ reject(e); }
+      };
+      img.onerror = function(){ reject(new Error('이미지를 읽을 수 없습니다')); };
+      img.src = reader.result;
+    };
+    reader.onerror = function(){ reject(new Error('파일을 읽을 수 없습니다')); };
+    reader.readAsDataURL(file);
+  });
+}
+
+function openRequestSheet(code){
+  var edit = code ? getReq(code) : null;
+  if(edit && !canEdit(edit)){ toast('수정할 수 없는 상태입니다'); return; }
+  if(!edit && !canCreate()){ toast('이 역할은 요청 등록 권한이 없습니다'); return; }
+
+  var v = edit ? {
+    part: edit.part, advertiser: edit.advertiser,
+    campaignStart: edit.campaignStart, campaignEnd: edit.campaignEnd,
+    work: edit.work, workDetail: edit.workDetail, workEtc: edit.workEtc,
+    shootWish: edit.shootWish, shootWishTime: edit.shootWishTime,
+    deliveryWish: edit.deliveryWish,
+    ratio: edit.ratio, ratioCustom: edit.ratioCustom,
+    duration: edit.duration, durationCustom: edit.durationCustom,
+    place: edit.place, proposalUrl: edit.proposalUrl, note: edit.note,
+    scheduleImage: edit.scheduleImage
+  } : {part: (isOoh()||isLead()) ? '' : ''};
+
+  state.formImage = edit ? (edit.scheduleImage || '') : '';
+  state.formImageName = edit ? (edit.scheduleImageName || '') : '';
+
   openModal({
     wide: true,
-    eyebrow: 'QUICK REQUEST · 10 SEC',
-    title: '빠른 촬영 요청 등록',
-    sub: '필수 항목만 채우면 바로 접수됩니다.',
-    body: requestFormHTML(),
-    foot: '<span class="foot-note">등록 즉시 승인 대기로 접수</span>'+
+    eyebrow: edit ? 'EDIT REQUEST · ' + edit.code : 'QUICK REQUEST · 20 SEC',
+    title: edit ? '요청서 수정' : '빠른 촬영 요청 등록',
+    sub: edit ? (edit.status === '반려' ? '수정 후 저장하면 재상신되어 팀장 승인 대기로 돌아갑니다.' : '1차 승인 전 요청은 수정할 수 있습니다.')
+              : '필수 항목만 채우면 바로 접수됩니다.',
+    body: requestFormHTML(v, !!edit),
+    foot: '<span class="foot-note">'+(edit ? '수정 내역은 히스토리에 남습니다' : '등록 즉시 팀장 승인 대기로 접수')+'</span>'+
           '<button class="btn btn-ghost" type="button" data-act="modal-close">취소</button>'+
-          '<button class="btn btn-primary" type="submit" form="reqForm">요청 등록</button>',
-    onSubmit: submitRequest,
+          '<button class="btn btn-primary" type="submit" form="reqForm">'+(edit ? '수정 저장' : '요청 등록')+'</button>',
+    onSubmit: function(form){ return submitRequest(form, edit); },
     after: function(){
       var form = document.getElementById('reqForm');
       if(!form) return;
+      var workSet = document.getElementById('workSet');
+      var detailWrap = document.getElementById('detailWrap');
+      if(workSet && detailWrap){
+        workSet.addEventListener('change', function(ev){
+          if(ev.target.name !== 'work') return;
+          detailWrap.innerHTML = detailOptionsHTML(ev.target.value, '', '');
+        });
+      }
       var ratioSet = document.getElementById('ratioSet');
       var durSet = document.getElementById('durSet');
-      ratioSet.addEventListener('change', function(){
+      if(ratioSet) ratioSet.addEventListener('change', function(){
         var custom = document.getElementById('fRatioCustom');
-        custom.hidden = form.querySelector('input[name="ratio"]:checked').value !== '직접 입력';
+        var sel = form.querySelector('input[name="ratio"]:checked');
+        custom.hidden = !(sel && sel.value === '직접 입력');
         if(!custom.hidden) custom.focus();
       });
-      durSet.addEventListener('change', function(){
+      if(durSet) durSet.addEventListener('change', function(){
         var custom = document.getElementById('fDurCustom');
-        custom.hidden = form.querySelector('input[name="duration"]:checked').value !== '직접 입력';
+        var sel = form.querySelector('input[name="duration"]:checked');
+        custom.hidden = !(sel && sel.value === '직접 입력');
         if(!custom.hidden) custom.focus();
       });
+      var file = document.getElementById('fImgFile');
+      if(file) file.addEventListener('change', function(){
+        var f = file.files && file.files[0];
+        if(!f) return;
+        var box = document.getElementById('imgPrev');
+        if(box) box.innerHTML = '<span class="att-empty">압축 중…</span>';
+        compressImage(f).then(function(dataUrl){
+          state.formImage = dataUrl;
+          state.formImageName = f.name;
+          var url = document.getElementById('fImgUrl');
+          if(url) url.value = '';
+          paintFormImage();
+        }).catch(function(e){
+          toast('이미지를 처리하지 못했습니다 · '+(e.message||''));
+          paintFormImage();
+        });
+      });
+      var urlIn = document.getElementById('fImgUrl');
+      if(urlIn) urlIn.addEventListener('change', function(){
+        var val = (urlIn.value || '').trim();
+        if(!val) return;
+        state.formImage = val;
+        state.formImageName = '편성표 링크';
+        var fileEl = document.getElementById('fImgFile');
+        if(fileEl) fileEl.value = '';
+        paintFormImage();
+      });
+      paintFormImage();
     }
   });
 }
 
-function submitRequest(form){
+function submitRequest(form, edit){
   clearErrs();
   var partEl = form.querySelector('input[name="part"]:checked');
   var part = partEl ? partEl.value : '';
   var advertiser = (form.querySelector('#fAdvertiser').value || '').trim();
   var start = form.querySelector('#fStart').value;
   var end = form.querySelector('#fEnd').value;
-  var works = [];
-  var wEls = form.querySelectorAll('input[name="works"]:checked');
-  for(var i=0;i<wEls.length;i++) works.push(wEls[i].value);
+  var workEl = form.querySelector('input[name="work"]:checked');
+  var work = workEl ? workEl.value : '';
+  var detailEl = form.querySelector('input[name="workDetail"]:checked');
+  var workDetail = detailEl ? detailEl.value : '';
+  var etcEl = form.querySelector('#fWorkEtc');
+  var workEtc = etcEl ? (etcEl.value || '').trim() : '';
+  var shootWish = form.querySelector('#fShootWish').value;
+  var swStart = (form.querySelector('#fShootWishStart') || {}).value || '';
+  var swEnd = (form.querySelector('#fShootWishEnd') || {}).value || '';
   var wish = form.querySelector('#fWish').value;
 
   var bad = false;
   if(!part){ setErr('part', true); bad = true; }
   if(!advertiser){ setErr('advertiser', true); bad = true; }
-  if(!start || !end || (start && end && end < start)){ setErr('campaign', true); bad = true; }
-  if(!works.length){ setErr('works', true); bad = true; }
+  if(!start || !end || end < start){ setErr('campaign', true); bad = true; }
+  if(!work){ setErr('work', true); bad = true; }
+  if(work){
+    if(work === '기타'){ if(!workEtc){ setErr('detail', true); bad = true; } }
+    else if(!workDetail){ setErr('detail', true); bad = true; }
+  }
+  if(!shootWish){ setErr('shootWish', true); bad = true; }
   if(!wish){ setErr('wish', true); bad = true; }
+  if(shootWish && wish && shootWish > wish){ setErr('order', true); bad = true; }
   if(bad){
     var firstErr = elModalBody.querySelector('.err:not([hidden])');
     if(firstErr){
@@ -1907,21 +2884,87 @@ function submitRequest(form){
   var durEl = form.querySelector('input[name="duration"]:checked');
   var ratio = ratioEl ? ratioEl.value : '';
   var duration = durEl ? durEl.value : '';
+  var ratioCustom = ratio === '직접 입력' ? (form.querySelector('#fRatioCustom').value || '').trim() : '';
+  var durationCustom = duration === '직접 입력' ? (form.querySelector('#fDurCustom').value || '').trim() : '';
+  var place = (form.querySelector('#fPlace').value || '').trim();
+  var proposalUrl = (form.querySelector('#fProposal').value || '').trim();
+  var note = (form.querySelector('#fNote').value || '').trim();
+  var shootWishTime = (swStart || swEnd) ? {start: swStart || swEnd, end: swEnd || swStart} : null;
+
+  if(edit){
+    var changes = [];
+    function pushCh(key, label, from, to){
+      if(String(from||'') !== String(to||'')) changes.push({key:key, label:label, from:from||'', to:to||''});
+    }
+    pushCh('work','요청 작업', edit.work, work);
+    pushCh('workDetail','세부 목적', edit.workDetail || edit.workEtc, work === '기타' ? workEtc : workDetail);
+    pushCh('campaignStart','캠페인 시작일', edit.campaignStart, start);
+    pushCh('campaignEnd','캠페인 종료일', edit.campaignEnd, end);
+    pushCh('shootWish','촬영 희망일', edit.shootWish, shootWish);
+    pushCh('deliveryWish','납품 희망일', edit.deliveryWish, wish);
+    if((edit.scheduleImage||'') !== (state.formImage||'')){
+      changes.push({key:'scheduleImage', label:'편성표 이미지', from: edit.scheduleImage?'첨부':'없음', to: state.formImage?'첨부':'없음'});
+    }
+    var wasRejected = (edit.status === '반려');
+    edit.part = part;
+    edit.advertiser = advertiser;
+    edit.campaignStart = start;
+    edit.campaignEnd = end;
+    edit.work = work;
+    edit.works = work ? [work] : [];
+    edit.workDetail = work === '기타' ? '' : workDetail;
+    edit.workEtc = work === '기타' ? workEtc : '';
+    edit.shootWish = shootWish;
+    edit.shootWishTime = shootWishTime;
+    edit.deliveryWish = wish;
+    edit.ratio = ratio;
+    edit.ratioCustom = ratioCustom;
+    edit.duration = duration;
+    edit.durationCustom = durationCustom;
+    edit.place = place;
+    edit.proposalUrl = proposalUrl;
+    edit.note = note;
+    edit.scheduleImage = state.formImage;
+    edit.scheduleImageName = state.formImageName;
+    edit.meta = edit.meta || {};
+    if(wasRejected){
+      edit.status = '승인 대기';
+      edit.meta.approvalStage = 1;
+      edit.meta.rejected = null;
+    }
+    addHistory(edit, {
+      by: editorName(),
+      type: '수정',
+      title: wasRejected ? '요청서 수정 후 재상신 · 팀장 승인 대기' : '요청서 수정',
+      changes: changes, note: '', reason: ''
+    });
+    persist(edit, false);
+    render();
+    toast(wasRejected ? '수정 후 재상신되었습니다 · 팀장 승인 대기' : '요청서가 수정되었습니다');
+    return true;
+  }
+
   var r = {
     code: nextCode(),
     part: part,
     advertiser: advertiser,
     campaignStart: start,
     campaignEnd: end,
-    works: works,
+    work: work,
+    works: [work],
+    workDetail: work === '기타' ? '' : workDetail,
+    workEtc: work === '기타' ? workEtc : '',
+    shootWish: shootWish,
+    shootWishTime: shootWishTime,
+    shootTime: null,
     deliveryWish: wish,
     ratio: ratio,
-    ratioCustom: ratio === '직접 입력' ? (form.querySelector('#fRatioCustom').value || '').trim() : '',
+    ratioCustom: ratioCustom,
     duration: duration,
-    durationCustom: duration === '직접 입력' ? (form.querySelector('#fDurCustom').value || '').trim() : '',
-    place: (form.querySelector('#fPlace').value || '').trim(),
-    proposalUrl: (form.querySelector('#fProposal').value || '').trim(),
-    note: (form.querySelector('#fNote').value || '').trim(),
+    durationCustom: durationCustom,
+    place: place,
+    proposalUrl: proposalUrl,
+    note: note,
     status: '승인 대기',
     shootDate: '',
     actualDelivery: '',
@@ -1930,89 +2973,214 @@ function submitRequest(form){
     updatedAt: nowISO(),
     approvedAt: '',
     scheduleChanged: false,
-    history: [{
-      at: nowISO(), by: 'OOH팀', type: '등록', title: '촬영 요청 등록',
-      changes: [], reason: ''
-    }]
+    scheduleImage: state.formImage,
+    scheduleImageName: state.formImageName,
+    meta: {v:2, approvalStage:1, rejected:null},
+    history: []
   };
+  addHistory(r, {
+    by: editorName(), type: '등록',
+    title: '촬영 요청 등록 · 파트 매니저 작성(팀장 승인 대기)',
+    changes: [], note: '', reason: ''
+  });
   state.requests.push(r);
   persist(r, true);
   render();
-  toast('요청이 등록되었습니다 · 영상팀 승인 대기');
+  toast('요청이 등록되었습니다 · 팀장 승인 대기');
   return true;
 }
 
 /* ------------------------------------------------------------------
-   10. actions — approve / status / schedule / cancel
+   11. approval actions (1차 승인 · 최종 승인 · 반려)
 ------------------------------------------------------------------ */
-function dateField(id, label, value){
-  return '<label class="field"><span>'+label+'</span>'+
-    '<input type="date" id="'+id+'" value="'+esc(value||'')+'"></label>';
-}
-
-function openApprove(code){
+function openLeadApprove(code){
   var r = getReq(code);
   if(!r) return;
+  if(!canLeadApprove()){ toast('1차 승인 권한이 없습니다 (팀장 전용)'); return; }
+  if(r.status !== '승인 대기' || stageOf(r) !== 1){ toast('1차 승인할 수 있는 상태가 아닙니다'); return; }
   openModal({
-    eyebrow: 'APPROVE REQUEST',
-    title: '요청 승인',
-    sub: esc(r.advertiser)+' · '+esc(r.code)+' · '+esc(r.part),
-    body: '<form id="approveForm" novalidate>'+
-      '<p style="font-size:12px;color:var(--muted);line-height:1.55;margin-bottom:12px">'+
-        '승인하면 상태가 <b style="color:var(--ink)">촬영 예정</b>으로 바뀌고, 아래 조율 일정이 확정됩니다. '+
-        '이후 이 일정을 바꾸거나 취소할 때는 사유가 히스토리에 함께 남습니다.</p>'+
-      '<div class="sched-cols" style="margin-bottom:12px">'+
-        '<div class="sched-col ooh">'+
-          '<div class="col-label"><span class="dot"></span>OOH팀 희망일</div>'+
-          '<div class="kv"><span>캠페인 기간</span><b class="num">'+fmtDotOr(r.campaignStart,'미정')+' – '+fmtDotOr(r.campaignEnd,'미정')+'</b></div>'+
-          '<div class="kv"><span>납품 희망일</span><b class="num">'+fmtDotOr(r.deliveryWish,'미정')+'</b></div>'+
-        '</div>'+
-        '<div class="sched-col team">'+
-          '<div class="col-label"><span class="dot"></span>영상팀 확정 일정</div>'+
-          dateField('apShoot','촬영일', r.shootDate)+
-          dateField('apActual','실제 납품일', r.actualDelivery)+
-          dateField('apYt','유튜브 업로드 가능일', r.youtubeAvailable)+
-          '<p class="err" data-err="apShoot" hidden>촬영일을 입력해 주세요.</p>'+
-        '</div>'+
+    eyebrow: 'STEP 1 → 2 · LEAD APPROVAL',
+    title: '팀장 1차 승인',
+    sub: r.advertiser + ' · ' + r.code + ' · ' + r.part,
+    body: '<form id="leadForm" novalidate>'+
+      '<p class="modal-lead">1차 승인하면 <b>영상팀 최종 승인 대기</b>로 넘어갑니다. 최종 승인 단계에서 촬영일·납품일이 확정됩니다.</p>'+
+      '<div class="doc-box">'+
+        '<div class="doc-row"><span>요청 작업</span><b>'+esc(workOf(r))+'</b></div>'+
+        '<div class="doc-row"><span>캠페인</span><b class="num">'+fmtRange(r.campaignStart, r.campaignEnd)+'</b></div>'+
+        '<div class="doc-row"><span>촬영 희망일</span><b class="num">'+fmtDotOr(r.shootWish,'미정')+'</b></div>'+
+        '<div class="doc-row"><span>납품 희망일</span><b class="num">'+fmtDotOr(r.deliveryWish,'미정')+'</b></div>'+
+        '<div class="doc-row"><span>편성표</span><b>'+(r.scheduleImage?'첨부됨':'없음')+'</b></div>'+
       '</div>'+
-      '<div class="frow" style="margin-bottom:0">'+
-        '<label class="flabel" for="apMemo">승인 메모 <span style="color:var(--muted-2);font-weight:500">선택</span></label>'+
-        '<textarea id="apMemo" rows="2" placeholder="예) 조율 일정 확정하여 승인합니다."></textarea>'+
+      '<div class="frow" style="margin:12px 0 0">'+
+        '<label class="flabel" for="ldMemo">승인 메모 <span style="color:var(--muted-2);font-weight:500">선택</span></label>'+
+        '<textarea id="ldMemo" rows="2" placeholder="예) 요청 내용 확인했습니다."></textarea>'+
       '</div>'+
     '</form>',
     foot: '<span class="foot-note">승인 시 타임라인에 기록됩니다</span>'+
           '<button class="btn btn-ghost" type="button" data-act="modal-close">취소</button>'+
-          '<button class="btn btn-primary" type="submit" form="approveForm">승인하고 촬영 예정으로</button>',
+          '<button class="btn btn-primary" type="submit" form="leadForm">1차 승인</button>',
     onSubmit: function(form){
-      clearErrs();
-      var next = {
-        shootDate: form.querySelector('#apShoot').value,
-        actualDelivery: form.querySelector('#apActual').value,
-        youtubeAvailable: form.querySelector('#apYt').value
-      };
-      if(!next.shootDate){ setErr('apShoot', true); return false; }
-      var changes = diffDates(r, next);
-      applyChanges(r, changes);
-      var memo = (form.querySelector('#apMemo').value || '').trim();
-      r.status = '촬영 예정';
-      r.approvedAt = nowISO();
+      var memo = (form.querySelector('#ldMemo').value || '').trim();
+      r.meta = r.meta || {};
+      r.meta.approvalStage = 2;
+      r.meta.approvedLeadAt = nowISO();
+      r.meta.rejected = null;
       addHistory(r, {
-        by:'영상팀', type:'승인', title:'요청 승인 · 촬영 예정으로 변경',
-        changes: changes, note: memo, reason: ''
+        by: '팀장', type: '승인',
+        title: '팀장 1차 승인 완료 · 영상팀 최종 승인 대기',
+        changes: [{key:'approvalStage', label:'결재 단계', from:'팀장 승인 대기', to:'영상팀 최종 승인 대기'}],
+        note: memo, reason: ''
       });
       persist(r); render();
-      toast('승인 완료 · 촬영 예정으로 변경되었습니다');
+      toast('1차 승인 완료 · 영상팀 최종 승인 대기');
       return true;
     }
   });
 }
 
+function openReject(code){
+  var r = getReq(code);
+  if(!r) return;
+  var st = stageOf(r);
+  if(r.status !== '승인 대기'){ toast('반려할 수 있는 상태가 아닙니다'); return; }
+  if(st === 1 && !canLeadApprove()){ toast('반려 권한이 없습니다 (팀장 전용)'); return; }
+  if(st >= 2 && !canFinalApprove()){ toast('반려 권한이 없습니다 (영상팀 전용)'); return; }
+  var who = st === 1 ? '팀장' : '영상팀';
+  openModal({
+    eyebrow: 'REJECT · STEP ' + st,
+    title: who + ' 반려',
+    sub: r.advertiser + ' · ' + r.code,
+    body: '<form id="rejForm" novalidate>'+
+      '<div class="rej-warn"><b>반려하면</b> 상태가 <b>반려</b>로 바뀌고, OOH팀이 요청서를 수정해 재상신합니다. 사유는 히스토리에 남습니다.</div>'+
+      '<div class="frow" style="margin:12px 0 0">'+
+        '<label class="flabel" for="rjReason">반려 사유 <em>*</em></label>'+
+        '<textarea id="rjReason" rows="3" placeholder="예) 촬영 희망일이 캠페인 기간과 맞지 않습니다. 일정 조정 후 재상신 부탁드립니다."></textarea>'+
+        '<p class="err" data-err="reason" hidden>반려 사유를 2자 이상 입력해 주세요.</p>'+
+      '</div>'+
+    '</form>',
+    foot: '<span class="foot-note">반려 기록은 삭제되지 않습니다</span>'+
+          '<button class="btn btn-ghost" type="button" data-act="modal-close">돌아가기</button>'+
+          '<button class="btn btn-danger" type="submit" form="rejForm">반려</button>',
+    onSubmit: function(form){
+      clearErrs();
+      var reason = (form.querySelector('#rjReason').value || '').trim();
+      if(reason.length < 2){ setErr('reason', true); return false; }
+      var prevLabel = statusLabel(r);
+      r.meta = r.meta || {};
+      r.meta.rejected = {stage: st, by: who, reason: reason, at: nowISO()};
+      r.meta.approvalStage = st;
+      r.status = '반려';
+      addHistory(r, {
+        by: who, type: '반려',
+        title: who + (st === 1 ? ' 1차 반려' : ' 최종 반려') + ' · OOH팀 수정 대기',
+        changes: [{key:'status', label:'상태', from: prevLabel, to:'반려'}],
+        note: '', reason: reason
+      });
+      persist(r); render();
+      toast('반려되었습니다 · OOH팀 수정 대기');
+      return true;
+    }
+  });
+}
+
+function openFinal(code){
+  var r = getReq(code);
+  if(!r) return;
+  if(!canFinalApprove()){ toast('최종 승인 권한이 없습니다 (영상팀 전용)'); return; }
+  if(r.status !== '승인 대기' || stageOf(r) < 2){ toast('팀장 1차 승인 후 최종 승인할 수 있습니다'); return; }
+  var st = r.shootTime || {};
+  openModal({
+    wide: true,
+    eyebrow: 'STEP 2 → 3 · FINAL APPROVAL',
+    title: '영상팀 최종 승인',
+    sub: r.advertiser + ' · ' + r.code + ' · ' + r.part,
+    body: '<form id="finalForm" novalidate>'+
+      '<p class="modal-lead">최종 승인하면 <b>촬영 예정</b>으로 바뀌고 아래 일정이 확정되어 일정표·타임테이블에 표시됩니다.</p>'+
+      '<div class="sched-cols" style="margin-bottom:12px">'+
+        '<div class="sched-col ooh">'+
+          '<div class="col-label"><span class="dot"></span>OOH팀 희망일</div>'+
+          '<div class="kv"><span>캠페인 기간</span><b class="num">'+fmtDotOr(r.campaignStart,'미정')+' – '+fmtDotOr(r.campaignEnd,'미정')+'</b></div>'+
+          '<div class="kv"><span>촬영 희망일</span><b class="num">'+fmtDotOr(r.shootWish,'미정')+'</b></div>'+
+          '<div class="kv"><span>납품 희망일</span><b class="num">'+fmtDotOr(r.deliveryWish,'미정')+'</b></div>'+
+        '</div>'+
+        '<div class="sched-col team">'+
+          '<div class="col-label"><span class="dot"></span>영상팀 확정 일정</div>'+
+          '<label class="field"><span>촬영일 <em class="req">*</em></span><input type="date" id="fnShoot" value="'+esc(r.shootDate||r.shootWish||'')+'"></label>'+
+          '<div class="row2 time-row"><input type="time" id="fnShootStart" value="'+esc(st.start||'')+'" aria-label="촬영 시작 시간">'+
+          '<span class="tilde">–</span><input type="time" id="fnShootEnd" value="'+esc(st.end||'')+'" aria-label="촬영 종료 시간"></div>'+
+          '<label class="field"><span>실제 납품일</span><input type="date" id="fnActual" value="'+esc(r.actualDelivery||'')+'"></label>'+
+          '<label class="field"><span>유튜브 업로드 가능일</span><input type="date" id="fnYt" value="'+esc(r.youtubeAvailable||'')+'"></label>'+
+          '<p class="err" data-err="shoot" hidden>촬영일을 입력해 주세요.</p>'+
+        '</div>'+
+      '</div>'+
+      '<div class="frow" style="margin-bottom:0">'+
+        '<label class="flabel" for="fnMemo">승인 메모 <span style="color:var(--muted-2);font-weight:500">선택</span></label>'+
+        '<textarea id="fnMemo" rows="2" placeholder="예) 촬영일 확정하여 최종 승인합니다."></textarea>'+
+      '</div>'+
+    '</form>',
+    foot: '<span class="foot-note">최종 승인 후 일정 변경은 사유와 함께 기록됩니다</span>'+
+          '<button class="btn btn-ghost" type="button" data-act="modal-close">취소</button>'+
+          '<button class="btn btn-primary" type="submit" form="finalForm">최종 승인 · 촬영 예정으로</button>',
+    onSubmit: function(form){
+      clearErrs();
+      var next = {
+        shootDate: form.querySelector('#fnShoot').value,
+        actualDelivery: form.querySelector('#fnActual').value,
+        youtubeAvailable: form.querySelector('#fnYt').value
+      };
+      if(!next.shootDate){ setErr('shoot', true); return false; }
+      var s = (form.querySelector('#fnShootStart') || {}).value || '';
+      var e = (form.querySelector('#fnShootEnd') || {}).value || '';
+      var changes = diffDates(r, next);
+      applyChanges(r, changes);
+      r.meta = r.meta || {};
+      r.meta.approvalStage = 3;
+      r.meta.approvedFinalAt = nowISO();
+      r.meta.rejected = null;
+      r.meta.shootTime = (s || e) ? {start: s || e, end: e || s} : (r.meta.shootTime || null);
+      r.shootTime = r.meta.shootTime;
+      r.status = '촬영 예정';
+      r.approvedAt = nowISO();
+      addHistory(r, {
+        by: '영상팀', type: '승인',
+        title: '영상팀 최종 승인 완료 · 촬영 예정으로 확정',
+        changes: changes.concat([{key:'status', label:'상태', from:'영상팀 최종 승인 대기', to:'촬영 예정'}]),
+        note: (form.querySelector('#fnMemo').value || '').trim(), reason: ''
+      });
+      persist(r); render();
+      toast('최종 승인 완료 · 촬영 예정으로 확정되었습니다');
+      return true;
+    }
+  });
+}
+
+/* ------------------------------------------------------------------
+   12. status / schedule change / cancel (영상팀)
+------------------------------------------------------------------ */
+function diffDates(r, next){
+  var out = [];
+  Object.keys(next).forEach(function(k){
+    if(!FIELDS[k]) return;
+    var from = r[k] || '';
+    var to = next[k] || '';
+    if(from !== to) out.push({key:k, label:FIELDS[k].label, from:from, to:to});
+  });
+  return out;
+}
+function applyChanges(r, changes){
+  (changes||[]).forEach(function(c){ r[c.key] = c.to; });
+}
+function summarize(changes){
+  if(!changes.length) return '';
+  if(changes.length === 1) return changes[0].label;
+  return changes[0].label+' 외 '+(changes.length-1)+'건';
+}
+
 function openStatus(code){
   var r = getReq(code);
   if(!r) return;
-  var options = STATUSES.filter(function(s){
-    return s !== r.status && s !== '취소됨' && s !== '승인 대기';
-  });
+  if(!canChangeStatus()){ toast('상태 변경 권한이 없습니다 (영상팀 전용)'); return; }
+  var options = ['촬영 예정','촬영 완료','납품 완료'].filter(function(s){ return s !== r.status; });
   var chips = options.map(function(s){
     return '<label class="fchip"><input type="radio" name="newStatus" value="'+esc(s)+'">'+
       '<span class="face">'+esc(s)+'</span></label>';
@@ -2021,7 +3189,7 @@ function openStatus(code){
   openModal({
     eyebrow: 'STATUS',
     title: '상태 변경',
-    sub: esc(r.advertiser)+' · 현재 '+esc(r.status),
+    sub: r.advertiser + ' · 현재 ' + statusLabel(r),
     body: '<form id="statusForm" novalidate>'+
       '<div class="frow">'+
         '<span class="flabel">변경할 상태 <em>*</em></span>'+
@@ -2035,7 +3203,7 @@ function openStatus(code){
       '</div>'+
       '<div class="frow" style="margin-bottom:0">'+
         '<label class="flabel" for="stMemo">메모 <span style="color:var(--muted-2);font-weight:500">선택</span></label>'+
-        '<textarea id="stMemo" rows="2" placeholder="예) 촬영 종료. 편집 11/23 착수 예정."></textarea>'+
+        '<textarea id="stMemo" rows="2" placeholder="예) 촬영 종료. 편집 착수 예정."></textarea>'+
       '</div>'+
     '</form>',
     foot: '<button class="btn btn-ghost" type="button" data-act="modal-close">취소</button>'+
@@ -2070,10 +3238,9 @@ function openStatus(code){
         changes.push({key:'actualDelivery', label:'실제 납품일', from:r.actualDelivery||'', to:actual});
         r.actualDelivery = actual;
       }
-      var memo = (form.querySelector('#stMemo').value || '').trim();
       addHistory(r, {
-        by:'영상팀', type:'상태 변경', title:nextStatus+'로 변경',
-        changes: changes, note: memo, reason: ''
+        by: '영상팀', type: '상태 변경', title: nextStatus+'로 변경',
+        changes: changes, note: (form.querySelector('#stMemo').value || '').trim(), reason: ''
       });
       persist(r); render();
       toast('상태가 '+nextStatus+'(으)로 변경되었습니다');
@@ -2082,23 +3249,11 @@ function openStatus(code){
   });
 }
 
-function diffDates(r, next){
-  var out = [];
-  Object.keys(next).forEach(function(k){
-    if(!FIELDS[k]) return;
-    var from = r[k] || '';
-    var to = next[k] || '';
-    if(from !== to) out.push({key:k, label:FIELDS[k].label, from:from, to:to});
-  });
-  return out;
-}
-function applyChanges(r, changes){
-  (changes||[]).forEach(function(c){ r[c.key] = c.to; });
-}
-
 function openChange(code, prefill){
   var r = getReq(code);
   if(!r) return;
+  if(!canSchedule()){ toast('일정 변경 권한이 없습니다 (영상팀 전용)'); return; }
+  var st = r.shootTime || {};
   var v = {
     campaignStart: (prefill && 'campaignStart' in prefill) ? prefill.campaignStart : (r.campaignStart||''),
     campaignEnd: (prefill && 'campaignEnd' in prefill) ? prefill.campaignEnd : (r.campaignEnd||''),
@@ -2107,8 +3262,6 @@ function openChange(code, prefill){
     actualDelivery: (prefill && 'actualDelivery' in prefill) ? prefill.actualDelivery : (r.actualDelivery||''),
     youtubeAvailable: (prefill && 'youtubeAvailable' in prefill) ? prefill.youtubeAvailable : (r.youtubeAvailable||'')
   };
-  var isWait = r.status === '승인 대기';
-
   var rows = [
     {k:'campaignStart', label:'캠페인 시작일'},
     {k:'campaignEnd', label:'캠페인 종료일'},
@@ -2117,43 +3270,41 @@ function openChange(code, prefill){
     {k:'actualDelivery', label:'실제 납품일'},
     {k:'youtubeAvailable', label:'유튜브 업로드 가능일'}
   ];
-
   var body = '<form id="changeForm" novalidate>'+
-    '<p style="font-size:12px;color:var(--muted);line-height:1.55;margin-bottom:12px">'+
-      (isWait
-        ? '승인 전 조율안을 저장합니다. 변경 내용은 타임라인에 <b style="color:var(--ink)">일정 조율</b>로 기록됩니다.'
-        : '변경 전·후 날짜와 사유가 함께 저장됩니다. 사유는 필수입니다.')+
-    '</p>'+
-    '<div style="border:1px solid var(--line)">'+
-      '<div style="display:grid;grid-template-columns:1fr 1fr;background:#F7F8F8;border-bottom:1px solid var(--line);font-size:9px;letter-spacing:.12em;font-weight:800;color:var(--muted)">'+
-        '<div style="padding:7px 10px">일정</div><div style="padding:7px 10px;border-left:1px solid var(--line)">변경 후</div>'+
-      '</div>'+
+    '<p class="modal-lead">변경 전·후 날짜와 사유가 함께 저장됩니다. 사유는 필수입니다.</p>'+
+    '<div class="change-table">'+
+      '<div class="change-head"><div>일정</div><div>변경 후</div></div>'+
       rows.map(function(row){
-        return '<div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line-faint);align-items:center">'+
-          '<div style="padding:8px 10px"><div style="font-size:9px;letter-spacing:.06em;color:var(--muted-2);font-weight:700">'+row.label+'</div>'+
-          '<div style="font-size:11.5px;font-weight:700;color:var(--ink-2);margin-top:1px" class="num">'+fmtDotOr(r[row.k],'미정')+'</div></div>'+
-          '<div style="padding:6px 10px;border-left:1px solid var(--line-faint)">'+
-          '<input type="date" data-k="'+row.k+'" value="'+esc(v[row.k]||'')+'" aria-label="'+row.label+' 변경 후" style="width:100%;border:1px solid var(--line);padding:6px 7px;font-family:inherit;font-size:11.5px;min-height:32px"></div>'+
+        return '<div class="change-row">'+
+          '<div class="change-cur"><div class="cl">'+row.label+'</div>'+
+          '<div class="cv num">'+fmtDotOr(r[row.k],'미정')+'</div></div>'+
+          '<div class="change-in"><input type="date" data-k="'+row.k+'" value="'+esc(v[row.k]||'')+'" aria-label="'+row.label+' 변경 후"></div>'+
         '</div>';
       }).join('')+
     '</div>'+
+    '<div class="row2 time-row" style="margin-top:10px">'+
+      '<span class="flabel" style="margin:0 6px 0 0">촬영 시간</span>'+
+      '<input type="time" id="chShootStart" value="'+esc(st.start||'')+'" aria-label="촬영 시작 시간">'+
+      '<span class="tilde">–</span>'+
+      '<input type="time" id="chShootEnd" value="'+esc(st.end||'')+'" aria-label="촬영 종료 시간">'+
+    '</div>'+
     '<div class="frow" style="margin-top:12px;margin-bottom:0">'+
-      '<label class="flabel" for="chReason">변경 사유 '+(isWait ? '<span style="color:var(--muted-2);font-weight:500">선택</span>' : '<em>*</em>')+'</label>'+
-      '<textarea id="chReason" rows="3" placeholder="예) 외부 일정(본사 글로벌 촬영)과 겹쳐 촬영일을 변경했습니다."></textarea>'+
-      '<p class="err" data-err="reason" hidden>변경 사유를 입력해 주세요.</p>'+
+      '<label class="flabel" for="chReason">변경 사유 <em>*</em></label>'+
+      '<textarea id="chReason" rows="3" placeholder="예) 외부 일정과 겹쳐 촬영일을 변경했습니다."></textarea>'+
+      '<p class="err" data-err="reason" hidden>변경 사유를 2자 이상 입력해 주세요.</p>'+
       '<p class="err" data-err="none" hidden>변경된 일정이 없습니다. 날짜를 수정해 주세요.</p>'+
     '</div>'+
   '</form>';
 
   openModal({
-    eyebrow: isWait ? 'SCHEDULE DRAFT' : 'SCHEDULE CHANGE',
-    title: isWait ? '조율 일정 입력' : '일정 변경',
-    sub: esc(r.advertiser)+' · '+esc(r.code)+' · '+esc(r.status),
+    eyebrow: 'SCHEDULE CHANGE',
+    title: '일정 변경',
+    sub: r.advertiser + ' · ' + r.code + ' · ' + statusLabel(r),
     wide: true,
     body: body,
-    foot: '<span class="foot-note">'+(isWait?'저장 시 조율안으로 기록':'변경 전·후와 사유가 타임라인에 누적')+'</span>'+
+    foot: '<span class="foot-note">변경 전·후와 사유가 타임라인에 누적됩니다</span>'+
           '<button class="btn btn-ghost" type="button" data-act="modal-close">취소</button>'+
-          '<button class="btn btn-primary" type="submit" form="changeForm">'+(isWait?'조율안 저장':'변경 저장')+'</button>',
+          '<button class="btn btn-primary" type="submit" form="changeForm">변경 저장</button>',
     onSubmit: function(form){
       clearErrs();
       var next = {};
@@ -2161,46 +3312,45 @@ function openChange(code, prefill){
       for(var i=0;i<inputs.length;i++){ next[inputs[i].getAttribute('data-k')] = inputs[i].value; }
       var changes = diffDates(r, next);
       var reason = (form.querySelector('#chReason').value || '').trim();
+      var s = (form.querySelector('#chShootStart') || {}).value || '';
+      var e = (form.querySelector('#chShootEnd') || {}).value || '';
       if(!changes.length){ setErr('none', true); return false; }
-      if(!isWait && reason.length < 2){ setErr('reason', true); return false; }
+      if(reason.length < 2){ setErr('reason', true); return false; }
       if(next.campaignStart && next.campaignEnd && next.campaignEnd < next.campaignStart){
         toast('캠페인 종료일이 시작일보다 빠릅니다');
         return false;
       }
       applyChanges(r, changes);
+      r.meta = r.meta || {};
+      if(s || e){
+        r.meta.shootTime = {start: s || e, end: e || s};
+        r.shootTime = r.meta.shootTime;
+      }
       addHistory(r, {
-        by:'영상팀',
-        type: isWait ? '일정 조율' : '일정 변경',
-        title: isWait ? '조율 일정 입력' : '일정 변경'+(reason ? ' · '+summarize(changes) : ''),
-        changes: changes,
-        note: '',
-        reason: reason
+        by: '영상팀', type: '일정 변경',
+        title: '일정 변경 · ' + summarize(changes),
+        changes: changes, note: '', reason: reason
       });
       persist(r); render();
-      toast(isWait ? '조율안이 저장되었습니다' : '일정 변경이 저장되었습니다');
+      toast('일정 변경이 저장되었습니다');
       return true;
     }
   });
 }
 
-function summarize(changes){
-  if(changes.length === 1) return changes[0].label;
-  return changes[0].label+' 외 '+(changes.length-1)+'건';
-}
-
 function openCancel(code){
   var r = getReq(code);
   if(!r) return;
+  if(!canCancel()){ toast('취소 권한이 없습니다'); return; }
   openModal({
     eyebrow: 'CANCEL SHOOT',
     title: '촬영 취소',
-    sub: esc(r.advertiser)+' · '+esc(r.code),
+    sub: r.advertiser + ' · ' + r.code,
     body: '<form id="cancelForm" novalidate>'+
-      '<div style="border:1px solid rgba(179,38,30,.35);background:#FDF4F3;padding:11px 12px;font-size:12px;line-height:1.55;color:#6B1D18">'+
-        '<b>승인된 일정이 취소됩니다.</b> 취소 후 상태는 <b>취소됨</b>으로 바뀌고, 기존 일정과 사유는 히스토리에 그대로 남습니다.'+
-      '</div>'+
+      '<div class="rej-warn"><b>일정이 취소됩니다.</b> 상태가 <b>취소됨</b>으로 바뀌고, 기존 일정과 사유는 히스토리에 그대로 남습니다.</div>'+
       '<div class="sched-cols" style="margin-top:12px">'+
         '<div class="sched-col ooh"><div class="col-label"><span class="dot"></span>OOH팀 희망일</div>'+
+          '<div class="kv"><span>촬영 희망일</span><b class="num">'+fmtDotOr(r.shootWish,'미정')+'</b></div>'+
           '<div class="kv"><span>납품 희망일</span><b class="num">'+fmtDotOr(r.deliveryWish,'미정')+'</b></div></div>'+
         '<div class="sched-col team"><div class="col-label"><span class="dot"></span>현재 확정 일정</div>'+
           '<div class="kv"><span>촬영일</span><b class="num">'+fmtDotOr(r.shootDate,'미정')+'</b></div>'+
@@ -2222,7 +3372,7 @@ function openCancel(code){
       var prev = r.status;
       r.status = '취소됨';
       addHistory(r, {
-        by:'영상팀', type:'촬영 취소', title:'촬영 취소 · '+prev+' → 취소됨',
+        by: editorName(), type: '촬영 취소', title: '촬영 취소 · '+prev+' → 취소됨',
         changes: [{key:'status', label:'상태', from:prev, to:'취소됨'}],
         reason: reason
       });
@@ -2236,32 +3386,39 @@ function openCancel(code){
 function saveCoord(code){
   var r = getReq(code);
   if(!r) return;
+  if(!isVideo()){ toast('일정 조율 권한이 없습니다 (영상팀 전용)'); return; }
   var next = {
     shootDate: fieldVal('#fShoot'),
     actualDelivery: fieldVal('#fActual'),
     youtubeAvailable: fieldVal('#fYt')
   };
+  var s = fieldVal('#fShootStart');
+  var e = fieldVal('#fShootEnd');
   var changes = diffDates(r, next);
-  if(!changes.length){ toast('변경된 일정이 없습니다'); return; }
-  if(r.status === '승인 대기'){
-    applyChanges(r, changes);
-    addHistory(r, {
-      by:'영상팀', type:'일정 조율', title:'조율 일정 입력',
-      changes: changes, note:'', reason:''
-    });
-    persist(r); render();
-    toast('조율안이 저장되었습니다 · 승인 대기 유지');
-  } else {
-    openChange(code, next);
+  var timeChanged = false;
+  var cur = r.shootTime || {};
+  if((s || e) && ((cur.start||'') !== s || (cur.end||'') !== e)) timeChanged = true;
+  if(!changes.length && !timeChanged){ toast('변경된 일정이 없습니다'); return; }
+  applyChanges(r, changes);
+  r.meta = r.meta || {};
+  if(s || e){
+    r.meta.shootTime = {start: s || e, end: e || s};
+    r.shootTime = r.meta.shootTime;
   }
+  addHistory(r, {
+    by: '영상팀', type: '일정 조율', title: '조율 일정 입력',
+    changes: changes, note: '', reason: ''
+  });
+  persist(r); render();
+  toast('조율 일정이 저장되었습니다');
 }
 
 /* ------------------------------------------------------------------
-   11. history
+   13. history
 ------------------------------------------------------------------ */
 function addHistory(r, entry){
   entry.at = entry.at || nowISO();
-  entry.by = entry.by || '영상팀';
+  entry.by = entry.by || editorName();
   r.history = r.history || [];
   r.history.push(entry);
   r.updatedAt = entry.at;
@@ -2269,13 +3426,106 @@ function addHistory(r, entry){
 }
 
 /* ------------------------------------------------------------------
-   12. misc actions
+   14. team links / role switch
 ------------------------------------------------------------------ */
+function teamLink(role){
+  var base = location.origin + location.pathname;
+  return base + '?team=' + role;
+}
+function copyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text).then(function(){ return true; }).catch(function(){ return false; });
+  }
+  return Promise.resolve(false);
+}
+function openTeamLinks(){
+  var rows = ROLE_ORDER.map(function(k){
+    var R = ROLES[k];
+    var on = state.role === k;
+    return '<div class="tlink'+(on?' on':'')+'">'+
+      '<div class="trole role-'+k+'"><span class="rd"></span>'+esc(R.label)+'</div>'+
+      '<div class="turl">'+esc(teamLink(k))+'</div>'+
+      '<div class="tpwd num">'+esc(R.pwd)+'</div>'+
+      '<button class="btn btn-sm btn-ghost" type="button" data-act="copy-link" data-link="'+esc(teamLink(k))+'">복사</button>'+
+    '</div>';
+  }).join('');
+  openModal({
+    wide: true,
+    eyebrow: 'TEAM ACCESS LINKS',
+    title: '팀별 전용 링크',
+    sub: '현재 역할 · ' + (roleInfo() ? roleInfo().label : '없음') + ' · 링크로 접속하면 해당 역할이 선택된 로그인 화면이 열립니다.',
+    body: '<div class="tlinks">'+rows+'</div>'+
+      '<p class="tlinks-note">* 역할별 비밀번호는 팀 내부에서만 공유해 주세요. 비밀번호만 입력해도 역할이 자동으로 구분됩니다.</p>',
+    foot: '<span class="foot-note">역할을 바꾸려면 역할 전환을 누르세요</span>'+
+          '<button class="btn btn-ghost" type="button" data-act="modal-close">닫기</button>'+
+          '<button class="btn" type="button" data-act="lock">역할 전환</button>'
+  });
+}
+
 /* ------------------------------------------------------------------
-   13. render all + init
+   15. calendar nav / view switch
+------------------------------------------------------------------ */
+function setView(v){
+  document.body.setAttribute('data-view', v);
+  var tabs = document.querySelectorAll('[data-act="view"]');
+  for(var i=0;i<tabs.length;i++){
+    tabs[i].setAttribute('aria-current', String(tabs[i].getAttribute('data-v') === v));
+  }
+  if(window.matchMedia('(max-width: 900px)').matches){
+    if(v === 'cal'){
+      var panel = document.querySelector('.cal-panel');
+      if(panel) panel.scrollIntoView({block:'start', behavior:'smooth'});
+    } else {
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+  }
+}
+function pickDay(date){
+  state.selectedDate = date;
+  state.ttDate = date;
+  renderCalendar();
+  if(window.matchMedia('(max-width: 900px)').matches){
+    var dd = document.querySelector('.day-detail');
+    if(dd) setTimeout(function(){ dd.scrollIntoView({block:'center', behavior:'smooth'}); }, 40);
+  }
+}
+function shiftMonth(delta){
+  var y = state.cal.y, m = state.cal.m + delta;
+  if(m < 0){ m = 11; y--; }
+  if(m > 11){ m = 0; y++; }
+  state.cal.y = y; state.cal.m = m;
+  var sel = state.selectedDate ? parseISO(state.selectedDate) : null;
+  if(sel && (sel.getFullYear() !== y || sel.getMonth() !== m)){
+    state.selectedDate = isoOf(y, m, 1);
+  }
+  renderCalendar();
+}
+function setCalView(v){
+  state.calView = v;
+  if(v === 'tt' && !state.ttDate) state.ttDate = state.selectedDate || todayISO();
+  renderCalendar();
+}
+function ttShift(n){
+  state.ttDate = addDaysISO(state.ttDate || todayISO(), n);
+  state.selectedDate = state.ttDate;
+  var d = parseISO(state.ttDate);
+  if(d){ state.cal.y = d.getFullYear(); state.cal.m = d.getMonth(); }
+  renderCalendar();
+}
+function ttToday(){
+  state.ttDate = todayISO();
+  state.selectedDate = state.ttDate;
+  var d = new Date();
+  state.cal.y = d.getFullYear(); state.cal.m = d.getMonth();
+  renderCalendar();
+}
+
+/* ------------------------------------------------------------------
+   16. videos & render all
 ------------------------------------------------------------------ */
 function renderVideos(){
   var grid = document.getElementById('videoGrid');
+  if(!grid) return;
   grid.innerHTML = VIDEOS.map(function(v){
     return '<a class="video" href="https://www.youtube.com/watch?v='+v.id+'" target="_blank" rel="noopener">'+
       '<div class="thumb">'+
@@ -2290,6 +3540,7 @@ function renderVideos(){
 }
 
 function render(){
+  if(!state.role) return;
   renderSummary();
   renderFilters();
   renderList();
@@ -2301,7 +3552,8 @@ function render(){
     if(!busy) renderDrawer();
   }
   var d = new Date();
-  document.getElementById('headerDate').textContent = d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.getDate());
+  var hd = document.getElementById('headerDate');
+  if(hd) hd.textContent = d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.getDate());
 }
 
 /* ---- delegated events ---- */
@@ -2319,32 +3571,68 @@ document.addEventListener('click', function(ev){
     state.filters.part = actEl.getAttribute('data-v');
     renderFilters(); renderList(); return;
   }
-  if(act === 'filter-status'){
-    state.filters.status = actEl.getAttribute('data-v');
+  if(act === 'filter-stage'){
+    state.filters.stage = actEl.getAttribute('data-v');
     renderFilters(); renderList(); return;
   }
   if(act === 'reset-filters'){
-    state.filters = {part:'전체', status:'전체'};
+    state.filters = {part:'전체', stage:'전체'};
     renderFilters(); renderList(); return;
   }
   if(act === 'view'){ setView(actEl.getAttribute('data-v')); return; }
+  if(act === 'cal-view'){ setCalView(actEl.getAttribute('data-v')); return; }
   if(act === 'prev-month'){ shiftMonth(-1); return; }
   if(act === 'next-month'){ shiftMonth(1); return; }
   if(act === 'today'){
     var d = new Date();
     state.cal.y = d.getFullYear(); state.cal.m = d.getMonth();
-    state.selectedDate = todayISO();
+    state.selectedDate = todayISO(); state.ttDate = todayISO();
     renderCalendar();
     return;
   }
   if(act === 'pick-day'){ pickDay(actEl.getAttribute('data-date')); return; }
-  if(act === 'approve'){ openApprove(actEl.getAttribute('data-id')); return; }
+  if(act === 'tt-for'){ state.ttDate = actEl.getAttribute('data-date'); setCalView('tt'); return; }
+  if(act === 'tt-prev'){ ttShift(-1); return; }
+  if(act === 'tt-next'){ ttShift(1); return; }
+  if(act === 'tt-today'){ ttToday(); return; }
+  if(act === 'lead-approve'){ openLeadApprove(actEl.getAttribute('data-id')); return; }
+  if(act === 'final-approve'){ openFinal(actEl.getAttribute('data-id')); return; }
+  if(act === 'reject'){ openReject(actEl.getAttribute('data-id')); return; }
+  if(act === 'edit'){ openRequestSheet(actEl.getAttribute('data-id')); return; }
   if(act === 'change-status'){ openStatus(actEl.getAttribute('data-id')); return; }
   if(act === 'change-schedule'){ openChange(actEl.getAttribute('data-id')); return; }
   if(act === 'cancel-shoot'){ openCancel(actEl.getAttribute('data-id')); return; }
   if(act === 'save-coord'){ saveCoord(actEl.getAttribute('data-id')); return; }
-  if(act === 'refresh'){ fetchAll(); toast('최신 데이터를 불러옵니다'); return; }
+  if(act === 'img-view'){ openImage(actEl.getAttribute('data-id')); return; }
+  if(act === 'img-clear'){
+    state.formImage = ''; state.formImageName = '';
+    var url = document.getElementById('fImgUrl'); if(url) url.value = '';
+    var file = document.getElementById('fImgFile'); if(file) file.value = '';
+    paintFormImage(); return;
+  }
+  if(act === 'team-links'){ openTeamLinks(); return; }
+  if(act === 'copy-link'){
+    var link = actEl.getAttribute('data-link');
+    copyText(link).then(function(ok){
+      toast(ok ? '링크를 복사했습니다' : '복사할 수 없습니다 · ' + link);
+    });
+    return;
+  }
+  if(act === 'role-tab'){ pickLockRole(actEl.getAttribute('data-role')); return; }
   if(act === 'lock'){ lockNow(); return; }
+  if(act === 'refresh'){ fetchAll(); toast('최신 데이터를 불러옵니다'); return; }
+});
+
+document.addEventListener('change', function(ev){
+  var t = ev.target;
+  if(t && t.id === 'ttDateInput'){
+    var v = t.value;
+    if(!v) return;
+    state.ttDate = v; state.selectedDate = v;
+    var d = parseISO(v);
+    if(d){ state.cal.y = d.getFullYear(); state.cal.m = d.getMonth(); }
+    renderCalendar();
+  }
 });
 
 document.addEventListener('keydown', function(ev){
@@ -2361,73 +3649,31 @@ document.addEventListener('keydown', function(ev){
   }
 });
 
-/* clear inline errors as soon as the field is edited */
 elModalBody.addEventListener('input', clearErrs);
 elModalBody.addEventListener('change', clearErrs);
 
 /* ------------------------------------------------------------------
-   14. team lock (공용 비밀번호)
+   17. boot
 ------------------------------------------------------------------ */
-var sessionOK = false;
-function isUnlocked(){
-  if(sessionOK) return true;
-  try{ return localStorage.getItem(AUTH_KEY) === 'v1'; }catch(e){ return false; }
-}
-function showLock(){
-  document.body.classList.add('auth-lock');
-  var box = document.getElementById('lockScreen');
-  if(box) box.hidden = false;
-  var inp = document.getElementById('lockInput');
-  if(inp){ inp.value = ''; setTimeout(function(){ inp.focus(); }, 80); }
-}
-function hideLock(){
-  document.body.classList.remove('auth-lock');
-  var box = document.getElementById('lockScreen');
-  if(box) box.hidden = true;
-}
-function unlock(remember){
-  sessionOK = true;
-  if(remember){ try{ localStorage.setItem(AUTH_KEY, 'v1'); }catch(e){} }
-  hideLock();
-  startData();
-}
-function lockNow(){
-  sessionOK = false;
-  try{ localStorage.removeItem(AUTH_KEY); }catch(e){}
-  closeDrawer();
-  closeModal();
-  showLock();
-  var err = document.getElementById('lockErr');
-  if(err) err.hidden = true;
-}
-function submitLock(ev){
-  ev.preventDefault();
-  var inp = document.getElementById('lockInput');
-  var val = ((inp && inp.value) || '').trim();
-  if(val === TEAM_PASSWORD){ unlock(true); return; }
-  var err = document.getElementById('lockErr');
-  if(err) err.hidden = false;
-  var card = document.getElementById('lockCard');
-  if(card){
-    card.classList.remove('lock-shake');
-    void card.offsetWidth;
-    card.classList.add('lock-shake');
-  }
-  if(inp){ inp.value = ''; inp.focus(); }
-}
-
-/* ---- boot ---- */
 function boot(){
   var d = new Date();
   state.cal.y = d.getFullYear();
   state.cal.m = d.getMonth();
   state.selectedDate = todayISO();
+  state.ttDate = todayISO();
   renderVideos();
+
   var form = document.getElementById('lockForm');
   if(form) form.addEventListener('submit', submitLock);
-  if(isUnlocked()){
+
+  var fromUrl = roleFromUrl();
+  state.lockRoleChoice = fromUrl;
+  var stored = storedRole();
+  if(stored && (!fromUrl || fromUrl === stored)){
+    applyRole(stored);
     hideLock();
     startData();
+    render();
   } else {
     showLock();
   }
@@ -2435,26 +3681,34 @@ function boot(){
 }
 boot();
 
-/* expose a tiny debug hook for verification (read-only) */
+/* debug hook (read-only helpers for verification) */
 window.__bpco = {
   state: state,
   sync: syncState,
   reload: fetchAll,
   lock: lockNow,
+  unlock: unlock,
+  login: function(role){ unlock(role); },
   db: function(){ return supa(); },
   open: openDrawer,
   close: closeDrawer,
-  approve: openApprove,
+  approveLead: openLeadApprove,
+  approveFinal: openFinal,
+  reject: openReject,
   change: openChange,
   cancel: openCancel,
   status: openStatus,
   coord: saveCoord,
   render: render,
   pickDay: pickDay,
-  form: openRequestSheet
+  form: openRequestSheet,
+  setCalView: setCalView,
+  stageOf: stageOf,
+  stageKeyOf: stageKeyOf
 };
 
 })();
+
 </script>
 
 <!-- PWA service worker (Android 설치 요건 / 오프라인 대체 화면). 실패해도 앱 동작에는 영향 없음. -->
