@@ -1014,6 +1014,11 @@ body[data-role="video"] .tab-cta{display:none!important}
 .push-toast span{display:block;font-size:11px;color:#C9CDD6;margin-top:2px}
 .notif-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line-faint);font-size:12px}
 .notif-row:last-of-type{border-bottom:0}
+.notif-row.is-cur{background:rgba(13,15,20,.03);margin:0 -8px;padding-left:8px;padding-right:8px;border-radius:var(--r)}
+.notif-row .cur-tag{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.02em;color:#fff;background:var(--ink-2);padding:1.5px 5px;border-radius:999px;margin-left:5px;vertical-align:1px}
+.notif-sec{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:11px;font-weight:800;color:var(--ink-2);padding:2px 0 2px;border-bottom:1px solid var(--line-faint)}
+.notif-sec-note{font-size:10px;font-weight:600;color:var(--muted)}
+.notif-row .v .btn-sm{padding:5px 9px;font-size:10.5px;min-height:0}
 .notif-row .k{color:var(--muted);font-weight:700}
 .notif-row .v{font-weight:800;text-align:right}
 .notif-state{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:12px}
@@ -3717,6 +3722,8 @@ document.addEventListener('click', function(ev){
   if(act === 'notif-enable'){ enablePush().then(function(){ if(!elOverlay.hidden) openNotifSettings(); }); return; }
   if(act === 'notif-disable'){ disablePush().then(function(){ if(!elOverlay.hidden) openNotifSettings(); }); return; }
   if(act === 'notif-test'){ sendTestPush(); return; }
+  if(act === 'notif-role-on'){ enablePushFor(actEl.getAttribute('data-role')).then(function(){ if(!elOverlay.hidden) openNotifSettings(); }); return; }
+  if(act === 'notif-role-off'){ disablePushFor(actEl.getAttribute('data-role')).then(function(){ if(!elOverlay.hidden) openNotifSettings(); }); return; }
   if(act === 'notif-dismiss'){ dismissNotifBanner(); return; }
   if(act === 'copy-link'){
     var link = actEl.getAttribute('data-link');
@@ -3767,7 +3774,9 @@ var PUSH_PWD = { ooh:'0815', lead:'0816', video:'0817' };
 var NOTIF_DISMISS_KEY = 'bpco.notif.dismiss.v1';
 var pushState = {
   supported: false, permission: 'default', subscribed: false, endpoint: '',
-  busy: false, err: '', vapidKey: '', lastAt: 0
+  busy: false, err: '', vapidKey: '', lastAt: 0,
+  roles: [],      /* 이 기기(endpoint)가 서버에 구독 등록한 역할들 — 역할 전환에도 유지된다 */
+  checked: false  /* 서버 구독 상태를 한 번이라도 읽었는지 */
 };
 
 /* 알림을 못 켰던 이유를 배너에서 숨겼는지 (역할별) */
@@ -3838,7 +3847,12 @@ function updateNotifBanner(){
              pushState.permission !== 'denied' && !notifDismissed();
   el.hidden = !show;
   var sub = document.getElementById('notifBannerSub');
-  if(sub) sub.textContent = (state.role ? notifRoleCopy(state.role) : '새 요청·승인 소식') + '을 이 기기로 바로 받아보세요.';
+  if(sub){
+    var text = (state.role ? notifRoleCopy(state.role) : '새 요청·승인 소식') + '을 이 기기로 바로 받아보세요.';
+    var others = (pushState.roles || []).filter(function(r){ return r !== state.role; });
+    if(others.length) text += ' (다른 역할 알림은 유지)';
+    sub.textContent = text;
+  }
 }
 
 /* 화면 상단 인앱 토스트 (앱이 열려 있을 때 즉시 표시) */
@@ -3864,6 +3878,28 @@ function withSwReady(){
   });
 }
 
+function postPushAs(role, path, body){
+  var key = PUSH_PWD[role] || PUSH_PWD.ooh || '';
+  return fetch(PUSH_API + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-bpco-key': key },
+    body: JSON.stringify(body || {})
+  }).then(function(r){
+    return r.json().then(function(d){ return d || {}; }, function(){ return {}; });
+  });
+}
+function postPush(path, body){ return postPushAs(state.role, path, body); }
+
+/* 이 기기(endpoint)가 서버에 구독 등록해 둔 역할들 */
+function fetchSubscribedRoles(endpoint){
+  if(!endpoint) return Promise.resolve([]);
+  return postPushAs(state.role || 'ooh', '/subscribed-roles', { endpoint: endpoint })
+    .then(function(d){ return (d && d.ok && Array.isArray(d.roles)) ? d.roles : []; })
+    .catch(function(){ return (pushState.roles || []).slice(); });
+}
+
+/* 브라우저 구독(이 기기)과 서버 등록 역할을 함께 읽어 '현재 역할'의 켜짐/꺼짐을 판단한다.
+   브라우저에 구독이 있어도 현재 역할이 등록돼 있지 않으면 꺼짐으로 본다. */
 function refreshPushState(){
   pushState.supported = pushSupported();
   pushState.permission = pushState.supported ? Notification.permission : 'unsupported';
@@ -3872,11 +3908,20 @@ function refreshPushState(){
   return withSwReady().then(function(reg){
     return reg.pushManager.getSubscription();
   }).then(function(sub){
-    pushState.subscribed = !!sub;
     pushState.endpoint = sub ? sub.endpoint : '';
     pushState.lastAt = Date.now();
-    updateNotifBadge();
-    return pushState;
+    if(!sub){
+      pushState.roles = []; pushState.subscribed = false; pushState.checked = true;
+      updateNotifBadge();
+      return pushState;
+    }
+    return fetchSubscribedRoles(sub.endpoint).then(function(roles){
+      pushState.roles = roles;
+      pushState.subscribed = !!(state.role && roles.indexOf(state.role) >= 0);
+      pushState.checked = true;
+      updateNotifBadge();
+      return pushState;
+    });
   }).catch(function(){
     pushState.subscribed = false;
     updateNotifBadge();
@@ -3893,20 +3938,11 @@ function fetchVapidKey(){
   });
 }
 
-function postPush(path, body){
-  var key = PUSH_PWD[state.role] || '';
-  return fetch(PUSH_API + path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-bpco-key': key },
-    body: JSON.stringify(body || {})
-  }).then(function(r){
-    return r.json().then(function(d){ return d || {}; }, function(){ return {}; });
-  });
-}
-
-function enablePush(){
+/* 역할 하나만 이 기기 알림에 추가한다 — 같은 기기의 다른 역할 구독은 건드리지 않는다 */
+function enablePushFor(role){
+  role = role || state.role;
   if(pushState.busy) return Promise.resolve(false);
-  if(!state.role){ toast('역할을 선택한 뒤 알림을 켤 수 있습니다'); return Promise.resolve(false); }
+  if(!role){ toast('역할을 선택한 뒤 알림을 켤 수 있습니다'); return Promise.resolve(false); }
   if(!pushSupported()){
     toast(isIosDevice() && !isStandaloneApp()
       ? '아이폰은 홈 화면에 추가한 앱에서 알림을 켤 수 있어요'
@@ -3926,14 +3962,21 @@ function enablePush(){
       return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(key) });
     });
   }).then(function(sub){
-    return postPush('/subscribe', { role: state.role, subscription: sub.toJSON() }).then(function(d){
+    var endpoint = sub.endpoint;
+    return postPushAs(role, '/subscribe', { role: role, subscription: sub.toJSON() }).then(function(d){
       if(!d || d.ok === false) throw new Error(d && d.error ? d.error : '구독 저장 실패');
-      pushState.subscribed = true;
-      pushState.endpoint = sub.endpoint;
-      pushState.busy = false;
-      updateNotifBadge();
-      toast('알림을 켰습니다 · ' + ROLES[state.role].label + ' 기기로 등록되었습니다');
-      return true;
+      pushState.endpoint = endpoint;
+      return fetchSubscribedRoles(endpoint).then(function(roles){
+        pushState.roles = roles.length ? roles : [role];
+        pushState.subscribed = !!(state.role && pushState.roles.indexOf(state.role) >= 0);
+        pushState.checked = true;
+        pushState.busy = false;
+        try{ localStorage.removeItem(NOTIF_DISMISS_KEY); }catch(e){}
+        updateNotifBadge();
+        var others = pushState.roles.filter(function(r){ return r !== role; }).map(function(r){ return ROLES[r].label; });
+        toast('알림을 켰습니다 · ' + ROLES[role].label + (others.length ? ' · ' + others.join('·') + ' 알림도 유지' : '') + ' 알림을 이 기기로 받습니다');
+        return true;
+      });
     });
   }).catch(function(e){
     pushState.busy = false;
@@ -3943,27 +3986,47 @@ function enablePush(){
     return false;
   });
 }
+function enablePush(){ return enablePushFor(state.role); }
 
-function disablePush(){
+/* 역할 하나만 끈다. 그 역할이 이 기기의 마지막 구독일 때만 브라우저 구독까지 해지한다. */
+function disablePushFor(role){
+  role = role || state.role;
+  if(!role) return Promise.resolve(false);
   if(!pushSupported()) return Promise.resolve(false);
+  var left = (pushState.roles || []).slice();
   return withSwReady().then(function(reg){
     return reg.pushManager.getSubscription();
   }).then(function(sub){
-    if(!sub){ pushState.subscribed = false; updateNotifBadge(); return true; }
-    return postPush('/unsubscribe', { role: state.role, endpoint: sub.endpoint }).then(function(){
-      return sub.unsubscribe();
-    }).then(function(){
-      pushState.subscribed = false; pushState.endpoint = '';
-      try{ localStorage.setItem(NOTIF_DISMISS_KEY, String(state.role || '')); }catch(e){}
-      updateNotifBadge();
-      toast('이 기기의 알림을 껐습니다');
-      return true;
+    if(!sub){
+      pushState.roles = []; pushState.subscribed = false; pushState.endpoint = '';
+      updateNotifBadge(); return true;
+    }
+    return postPushAs(role, '/unsubscribe', { role: role, endpoint: sub.endpoint }).then(function(d){
+      left = (d && Array.isArray(d.roles)) ? d.roles : left.filter(function(r){ return r !== role; });
+      pushState.roles = left;
+      pushState.endpoint = sub.endpoint;
+      pushState.subscribed = !!(state.role && left.indexOf(state.role) >= 0);
+      if(left.length === 0){
+        /* 이 기기에 남은 역할이 없을 때만 브라우저 구독을 끊는다 */
+        return sub.unsubscribe().then(function(){
+          pushState.endpoint = ''; pushState.subscribed = false; pushState.roles = [];
+        });
+      }
+      return null;
     });
+  }).then(function(){
+    try{ localStorage.setItem(NOTIF_DISMISS_KEY, String(role || '')); }catch(e){}
+    updateNotifBadge();
+    toast(left.length
+      ? ROLES[role].label + ' 알림을 껐습니다 · 이 기기의 다른 역할 알림은 유지됩니다'
+      : '이 기기의 알림을 껐습니다');
+    return true;
   }).catch(function(e){
     toast('알림을 끄지 못했습니다 · ' + ((e && e.message) || ''));
     return false;
   });
 }
+function disablePush(){ return disablePushFor(state.role); }
 
 function sendTestPush(){
   if(!pushSupported()){ toast('이 브라우저는 푸시 알림을 지원하지 않습니다'); return Promise.resolve(false); }
@@ -3971,6 +4034,8 @@ function sendTestPush(){
     return reg.pushManager.getSubscription();
   }).then(function(sub){
     if(!sub) throw new Error('먼저 알림을 켜 주세요');
+    if(state.role && pushState.roles.length && pushState.roles.indexOf(state.role) < 0)
+      throw new Error('먼저 ' + ROLES[state.role].label + ' 알림을 켜 주세요');
     return postPush('/test', { role: state.role, subscription: sub.toJSON() }).then(function(d){
       if(d && d.ok) toast('테스트 알림을 보냈습니다 · 곧 도착합니다');
       else toast('테스트 알림 실패 · ' + ((d && (d.error || (d.results && d.results[0] && d.results[0].status))) || '응답 없음'));
@@ -3982,18 +4047,10 @@ function sendTestPush(){
   });
 }
 
-/* 역할 전환 시 이 기기 구독의 역할을 함께 옮긴다 */
+/* 역할 전환 시: 이 기기 구독은 그대로 두고, 현재 역할이 서버에 등록돼 있는지만 다시 읽는다.
+   다른 역할 알림을 덮어쓰거나 새 역할을 자동 구독하지 않는다(켜기는 사용자가 직접). */
 function syncPushRole(){
-  if(!pushSupported() || pushState.permission !== 'granted') { updateNotifBadge(); return; }
-  withSwReady().then(function(reg){
-    return reg.pushManager.getSubscription();
-  }).then(function(sub){
-    if(!sub || !state.role) { updateNotifBadge(); return; }
-    pushState.subscribed = true;
-    pushState.endpoint = sub.endpoint;
-    updateNotifBadge();
-    postPush('/subscribe', { role: state.role, subscription: sub.toJSON() }).catch(function(){});
-  }).catch(function(){ updateNotifBadge(); });
+  return refreshPushState();
 }
 
 function notifyRole(role, payload){
@@ -4031,17 +4088,41 @@ function openNotifSettings(){
   var foot = '';
   if(supported){
     if(pushState.subscribed){
-      foot = '<span class="foot-note">테스트 알림은 이 기기로 1건 발송됩니다</span>'
-        + '<button class="btn btn-ghost" type="button" data-act="notif-disable">알림 끄기</button>'
+      foot = '<span class="foot-note">테스트 알림은 현재 역할로 이 기기에 1건 발송됩니다</span>'
+        + '<button class="btn btn-ghost" type="button" data-act="notif-disable">이 역할 끄기</button>'
         + '<button class="btn btn-primary" type="button" data-act="notif-test">테스트 알림 보내기</button>';
-    } else {
-      foot = '<span class="foot-note">' + esc(state.role ? ROLES[state.role].label : '') + ' 기기로 등록됩니다</span>'
+    } else if(state.role){
+      foot = '<span class="foot-note">' + esc(ROLES[state.role].label) + ' 알림만 이 기기에 추가됩니다</span>'
         + '<button class="btn btn-ghost" type="button" data-act="modal-close">닫기</button>'
         + '<button class="btn btn-primary" type="button" data-act="notif-enable">알림 켜기</button>';
+    } else {
+      foot = '<span class="foot-note">역할을 선택하면 알림을 켤 수 있습니다</span>'
+        + '<button class="btn btn-primary" type="button" data-act="modal-close">확인</button>';
     }
   } else {
     foot = '<span class="foot-note">현재 브라우저에서는 사용할 수 없습니다</span>'
       + '<button class="btn btn-primary" type="button" data-act="modal-close">확인</button>';
+  }
+
+  /* 이 기기에 켜 둔 역할을 역할별로 보여 주고, 역할별로 바로 켜고 끌 수 있게 한다 */
+  var rows = '';
+  var roleList = ['ooh','lead','video'];
+  var canToggle = supported && perm !== 'denied';
+  for(var ri=0; ri<roleList.length; ri++){
+    var rr = roleList[ri];
+    var ron = (pushState.roles || []).indexOf(rr) >= 0;
+    var rcur = rr === state.role;
+    var rbtn = '';
+    if(canToggle){
+      rbtn = ron
+        ? '<button class="btn btn-ghost btn-sm" type="button" data-act="notif-role-off" data-role="' + rr + '">끄기</button>'
+        : '<button class="btn btn-ghost btn-sm" type="button" data-act="notif-role-on" data-role="' + rr + '">켜기</button>';
+    }
+    rows += '<div class="notif-row' + (rcur ? ' is-cur' : '') + '">'
+      + '<span class="k">' + esc(ROLES[rr].label) + (rcur ? '<em class="cur-tag">현재</em>' : '') + '</span>'
+      + '<span class="v" style="display:inline-flex;align-items:center;gap:8px;justify-content:flex-end">'
+      + '<span class="notif-state ' + (ron ? 'on' : '') + '"><i></i>' + (ron ? '켜짐' : '꺼짐') + '</span>'
+      + rbtn + '</span></div>';
   }
 
   openModal({
@@ -4049,12 +4130,13 @@ function openNotifSettings(){
     title: '🔔 알림 설정',
     sub: (state.role ? ROLES[state.role].label : '로그인 전') + ' · 이 기기',
     body:
-      '<div class="notif-row"><span class="k">받는 알림</span><span class="v">' + esc(notifRoleCopy(state.role)) + '</span></div>'
-      + '<div class="notif-row"><span class="k">이 기기 알림</span><span class="v"><span class="notif-state ' + (pushState.subscribed ? 'on' : '') + '"><i></i>' + (pushState.subscribed ? '켜짐' : '꺼짐') + '</span></span></div>'
+      '<div class="notif-sec"><span>이 기기 역할별 알림</span><span class="notif-sec-note">역할마다 따로 켜고 끌 수 있습니다</span></div>'
+      + rows
       + '<div class="notif-row"><span class="k">브라우저 권한</span><span class="v"><span class="notif-state ' + permCls + '"><i></i>' + permText + '</span></span></div>'
+      + (pushState.subscribed ? '<div class="notif-row"><span class="k">받는 알림 (현재 역할)</span><span class="v">' + esc(notifRoleCopy(state.role)) + '</span></div>' : '')
       + (pushState.subscribed ? '<div class="notif-row"><span class="k">대기 중인 건</span><span class="v num">' + pendingCountForRole(state.role) + '건</span></div>' : '')
       + note
-      + '<p class="notif-help"><b>알림이 오는 순간</b><br>· OOH팀 요청 등록·재상신 → 팀장<br>· 팀장 1차 승인 → 영상팀<br>· 영상팀 최종 승인·반려 → OOH팀<br>앱이 열려 있으면 상단 토스트와 🔔 배지로도 바로 알려드립니다.</p>',
+      + '<p class="notif-help"><b>알림이 오는 순간</b><br>· OOH팀 요청 등록·재상신 → 팀장<br>· 팀장 1차 승인 → 영상팀<br>· 영상팀 최종 승인·반려 → OOH팀<br>역할을 바꿔도 켜 둔 다른 역할의 알림은 그대로 옵니다. 앱이 열려 있으면 상단 토스트와 🔔 배지로도 알려드립니다.</p>',
     foot: foot
   });
 }
@@ -4177,6 +4259,9 @@ window.__bpco = {
     settings: openNotifSettings,
     enable: enablePush,
     disable: disablePush,
+    enableFor: enablePushFor,
+    disableFor: disablePushFor,
+    roles: fetchSubscribedRoles,
     test: sendTestPush,
     refresh: refreshPushState,
     notify: notifyRole,
