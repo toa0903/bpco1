@@ -698,7 +698,7 @@ body.auth-lock .overlay{display:none!important}
 .header-mini{
   border:1px solid var(--line);background:#fff;padding:4px 9px;font-size:11px;font-weight:700;
   color:var(--ink-2);cursor:pointer;border-radius:var(--r);min-height:28px;line-height:1;
-  transition:border-color .14s,color .14s;
+  transition:border-color .14s,color .14s;flex:0 0 auto;white-space:nowrap;
 }
 .header-mini:hover{border-color:var(--ink);color:var(--ink)}
 .sync-note{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap}
@@ -1025,8 +1025,8 @@ body[data-role="video"] .tab-cta{display:none!important}
 .notif-help b{color:var(--ink-2)}
 @media (max-width:640px){
   .notif-btn .notif-label{display:none}
-  .notif-banner{align-items:flex-start}
-  .notif-banner .nb-actions{flex-direction:column-reverse;align-items:flex-end}
+  .notif-banner{flex-direction:column;align-items:stretch;gap:10px}
+  .notif-banner .nb-actions{flex-direction:row-reverse;justify-content:flex-start}
 }
 </style>
 </head>
