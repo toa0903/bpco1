@@ -4067,6 +4067,8 @@ function onRealtimeEvent(p){
     if(!row || !row.code) return;
     var rec = rowToReq(row);
     var prev = getReq(row.code);
+    var lastH = (rec.history || []).filter(function(h){ return h && h.type !== '__meta'; }).slice(-1)[0];
+    if(lastH && lastH.by === editorName()) return;   // 내가 한 행동은 토스트를 띄우지 않음
     var tag = rec.part + ' · ' + rec.advertiser;
     if(p.eventType === 'INSERT'){
       inAppNotify('새 촬영 요청 · ' + tag, state.role === 'lead' ? '팀장 1차 승인 대기' : '등록됨 · 팀장 1차 승인 대기', rec.code);
