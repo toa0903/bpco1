@@ -1308,6 +1308,7 @@ var state = {
   selectedDate: null,
   ttDate: null,
   openId: null,
+  openAt: 0,
   modalSubmit: null,
   formImage: '',             // 등록/수정 중인 편성표 이미지(data URL 또는 URL)
   formImageName: '',
@@ -2559,6 +2560,7 @@ function openDrawer(code){
   var r = getReq(code);
   if(!r) return;
   state.openId = code;
+  state.openAt = Date.now();
   elDrawer.innerHTML = drawerHTML(r);
   elDrawer.classList.add('open');
   elDrawer.setAttribute('aria-hidden','false');
@@ -3645,7 +3647,7 @@ function render(){
   renderList();
   renderCalendar();
   updateNotifBadge();
-  if(state.openId && !getReq(state.openId)) closeDrawer();
+  if(state.openId && !getReq(state.openId) && (Date.now() - (state.openAt || 0) > 4000)) closeDrawer();
   if(state.openId){
     var ae = document.activeElement;
     var busy = ae && elDrawer.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
