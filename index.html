@@ -3848,7 +3848,7 @@ function updateNotifBanner(){
   el.hidden = !show;
   var sub = document.getElementById('notifBannerSub');
   if(sub){
-    var text = (state.role ? notifRoleCopy(state.role) : '새 요청·승인 소식') + '을 이 기기로 바로 받아보세요.';
+    var text = (state.role ? notifRoleCopy(state.role) : '새 요청·승인 소식') + ' 알림을 이 기기로 바로 받아보세요.';
     var others = (pushState.roles || []).filter(function(r){ return r !== state.role; });
     if(others.length) text += ' (다른 역할 알림은 유지)';
     sub.textContent = text;
@@ -3974,7 +3974,7 @@ function enablePushFor(role){
         try{ localStorage.removeItem(NOTIF_DISMISS_KEY); }catch(e){}
         updateNotifBadge();
         var others = pushState.roles.filter(function(r){ return r !== role; }).map(function(r){ return ROLES[r].label; });
-        toast('알림을 켰습니다 · ' + ROLES[role].label + (others.length ? ' · ' + others.join('·') + ' 알림도 유지' : '') + ' 알림을 이 기기로 받습니다');
+        toast('알림을 켰습니다 · ' + ROLES[role].label + ' 알림을 이 기기로 받습니다' + (others.length ? ' (' + others.join('·') + ' 알림은 유지)' : ''));
         return true;
       });
     });
