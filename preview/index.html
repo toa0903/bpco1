@@ -3664,7 +3664,7 @@ function openChange(code, prefill){
   }
   var body = '<form id="changeForm" novalidate>'+
     '<p class="modal-lead">변경 전·후 날짜와 사유가 함께 저장됩니다. 사유는 필수입니다.</p>'+
-    (multiSets ? '<p class="modal-lead">장소·기간이 '+placeSetsOf(r).length+'곳으로 등록되어 있어 구간 변경은 OOH팀의 요청서 수정에서 합니다.'+setLinesHTML(placeSetsOf(r))+'</p>' : '')++
+    (multiSets ? '<p class="modal-lead">장소·기간이 '+placeSetsOf(r).length+'곳으로 등록되어 있어 구간 변경은 OOH팀의 요청서 수정에서 합니다.'+setLinesHTML(placeSetsOf(r))+'</p>' : '')+
     '<div class="change-table">'+
       '<div class="change-head"><div>일정</div><div>변경 후</div></div>'+
       rows.map(function(row){
