@@ -5,7 +5,7 @@
  *   - network-first: 항상 네트워크를 먼저 시도해 코드 수정이 즉시 반영된다.
  *     네트워크가 실패했을 때만 캐시로 대체한다.
  */
-var CACHE = 'bpco-shell-v4';
+var CACHE = 'bpco-shell-v5';
 var DEFAULT_TITLE = 'BPCO OOH*PRODUCTION';
 
 self.addEventListener('install', function () {
