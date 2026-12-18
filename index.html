@@ -192,7 +192,7 @@ a:hover{text-decoration:underline}
 .panel-head .eyebrow{color:var(--muted-2);font-size:9px;letter-spacing:.2em}
 .panel-title{font-size:15px;font-weight:800;letter-spacing:-.025em;margin-top:3px}
 .panel-title .cnt{font-size:11px;font-weight:700;color:var(--blue);margin-left:6px;letter-spacing:0}
-.panel-head-tools{display:flex;align-items:center;gap:8px}
+.panel-head-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .cal-panel{position:sticky;top:112px}
 
 /* filters */
@@ -1202,18 +1202,41 @@ body[data-view="cal"] .cal-panel{position:static}
 }
 .mset-geo-tag.on{border-color:#B9E3CB;background:var(--bg-real);color:var(--c-real)}
 .mset-loc{margin-bottom:6px}
-.mset-search-row{display:flex;gap:5px;margin-bottom:5px}
-.mset-search-row .mset-search{flex:1 1 auto;min-width:0;margin-bottom:0}
-.mset-search-btn{flex:0 0 auto;min-height:38px}
-.mset-search-results{border:1px solid var(--line);background:#fff;margin-bottom:5px;max-height:190px;overflow-y:auto}
-.mset-search-results[hidden]{display:none}
-.search-item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line-faint);background:#fff;padding:7px 9px;cursor:pointer;font-family:inherit}
-.search-item:last-child{border-bottom:0}
-.search-item:hover{background:#F2F6FF}
-.search-item b{display:block;font-size:11.5px;font-weight:800;color:var(--ink)}
-.search-item span{display:block;font-size:10px;color:var(--muted);margin-top:1px;line-height:1.35;word-break:break-word}
-.search-msg{padding:8px 9px;font-size:10.5px;color:var(--muted);line-height:1.4}
 .mset-address{margin-bottom:5px!important}
+.mset-auto{display:none;align-items:flex-start;gap:6px;flex-wrap:wrap;font-size:10.5px;line-height:1.45;padding:6px 8px;margin:-2px 0 6px;border:1px solid var(--line-soft);background:#FBFBFA;color:var(--ink-2);border-radius:var(--r)}
+.mset-auto.show{display:flex}
+.mset-auto.is-ok{border-color:#B9E3CB;background:var(--bg-real);color:var(--c-real)}
+.mset-auto.is-loading{border-color:var(--line);background:#F2F6FF;color:var(--blue-ink)}
+.mset-auto.is-err{border-color:#F3C7C2;background:#FFF4F2;color:var(--danger)}
+.mset-auto b{font-weight:800;word-break:break-word}
+.mset-auto .auto-meta{font-size:9px;color:var(--muted);font-variant-numeric:tabular-nums}
+.mset-auto .link-btn{font-size:10px;font-weight:800;margin-left:auto;white-space:nowrap}
+.mset-auto .auto-spin{display:inline-block;width:9px;height:9px;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:geospin .8s linear infinite}
+@keyframes geospin{to{transform:rotate(360deg)}}
+.place-add-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.place-add-row .add-row{width:auto;flex:1 1 150px;margin-top:2px;border-style:solid}
+.place-add-row .add-row.add-main{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:800}
+.place-add-row .add-row.add-main:hover{background:var(--blue);border-color:var(--blue)}
+.bulk-box{border:1px solid var(--blue);background:#F7FAFF;padding:10px;margin-top:8px;border-radius:var(--r)}
+.bulk-box[hidden]{display:none}
+.bulk-box .bulk-head{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
+.bulk-box .bulk-head b{font-size:12px;font-weight:800}
+.bulk-box .bulk-head span{font-size:10px;color:var(--muted);line-height:1.4}
+.bulk-box textarea{width:100%;min-height:92px;border:1px solid var(--line);background:#fff;padding:8px 9px;font-family:inherit;font-size:12px;color:var(--ink);border-radius:var(--r);line-height:1.5;resize:vertical}
+.bulk-box textarea:focus{outline:2px solid var(--blue);outline-offset:-1px;border-color:var(--blue)}
+.bulk-box .bulk-actions{display:flex;align-items:center;gap:6px;margin-top:7px;flex-wrap:wrap}
+.bulk-box .bulk-count{font-size:10.5px;font-weight:800;color:var(--blue-ink);margin-right:auto;font-variant-numeric:tabular-nums}
+.map-opt-btn{font-weight:800;white-space:nowrap}
+.map-opt-badge{display:none;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 20px;border-bottom:1px solid #C9D6FF;background:#F2F6FF;font-size:11px;color:var(--blue-ink)}
+.map-opt-badge.show{display:flex}
+.map-opt-badge b{font-weight:800;white-space:nowrap}
+.map-opt-badge span{font-variant-numeric:tabular-nums;font-weight:600}
+.map-opt-badge.is-saved span{color:var(--c-real)}
+.map-auto-tag{display:inline-block;font-size:9px;font-weight:800;padding:1px 5px;border-radius:999px;background:var(--bg-real);color:var(--c-real);border:1px solid #B9E3CB;margin-left:4px;white-space:nowrap}
+.route-auto{display:inline-block;font-size:8.5px;font-weight:800;color:var(--c-real);background:var(--bg-real);border:1px solid #B9E3CB;border-radius:999px;padding:0 4px;margin-left:4px;vertical-align:1px}
+.drawer-map-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px}
+.drawer-map-tools .btn{font-weight:800}
+.drawer-opt-badge{font-size:10px;color:var(--blue-ink);font-weight:700;font-variant-numeric:tabular-nums}
 .mset-geo{border:1px solid var(--line-soft);background:#fff;margin-bottom:6px}
 .mset-geo summary{display:flex;align-items:center;gap:6px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer;list-style:none}
 .mset-geo summary::-webkit-details-marker{display:none}
@@ -1272,6 +1295,10 @@ body[data-view="cal"] .cal-panel{position:static}
   .map-filter-note{flex-basis:100%}
   .map-unlocated-wrap{padding:12px 14px 16px}
   .unloc-list{grid-template-columns:1fr}
+  .map-panel .panel-head{flex-wrap:wrap;gap:8px}
+  .map-panel .panel-head-tools{flex-wrap:wrap;gap:5px}
+  .map-opt-btn{font-size:10.5px;padding:7px 9px}
+  .map-opt-badge{padding:7px 14px;font-size:10.5px}
   .map-detail{padding:10px 12px}
   .map-legend{padding:8px 12px;gap:10px;font-size:10px}
   .map-side .route-head{padding:10px 12px 7px}
@@ -1413,6 +1440,7 @@ body[data-view="cal"] .cal-panel{position:static}
         <h2 class="panel-title" id="mapTitle">촬영 동선 지도 <span class="cnt" id="mapCount"></span></h2>
       </div>
       <div class="panel-head-tools">
+        <button class="btn btn-sm btn-primary map-opt-btn" type="button" data-act="map-optimize">⚡ 최단 동선 추천</button>
         <button class="btn btn-sm btn-ghost" type="button" data-act="map-copy">동선 복사</button>
         <button class="btn btn-sm btn-ghost" type="button" data-act="map-reset">순서 초기화</button>
       </div>
@@ -1425,6 +1453,7 @@ body[data-view="cal"] .cal-panel{position:static}
         <span class="map-filter-note">취소된 요청은 지도에서 제외됩니다 · 상태·날짜별 동선 순서는 이 브라우저에 기억됩니다</span>
       </div>
     </div>
+    <div class="map-opt-badge" id="mapOptBadge" aria-live="polite"></div>
     <div class="map-layout">
       <div class="map-left">
         <div class="map-canvas" id="mapCanvas" aria-label="촬영 동선 지도"></div>
@@ -2868,13 +2897,30 @@ function mapFilteredRequests(){
 }
 function mapWaypoints(){
   var list = [];
+  var unfound = [];
   mapFilteredRequests().forEach(function(r){
     placeSetsOf(r).forEach(function(s, idx){
+      var place = String(s.place || '').trim();
+      var la = coordNum(s.lat), ln = coordNum(s.lng);
+      var stored = hasCoords(s);
+      var has = stored;
+      var auto = null;
+      if(!has){
+        la = null; ln = null;
+        auto = geoLocalLookup(place);
+        if(auto){
+          la = auto.lat; ln = auto.lng;
+          has = Math.abs(la) <= 90 && Math.abs(ln) <= 180;
+        }
+      }
       list.push({
         key: r.code + ':' + idx, code: r.code, idx: idx, r: r, s: s,
-        lat: coordNum(s.lat), lng: coordNum(s.lng), has: hasCoords(s),
-        place: String(s.place || '').trim(), num: null
+        lat: la, lng: ln, has: has,
+        auto: (!stored && auto) ? auto.src : '',
+        autoAddr: auto ? (auto.address || auto.name || '') : '',
+        place: place, num: null
       });
+      if(!has && place && state.view === 'map') unfound.push(place);
     });
   });
   list.sort(function(a, b){
@@ -2895,7 +2941,29 @@ function mapWaypoints(){
       return 0;
     });
   }
+  if(unfound.length) scheduleGeoResolve(unfound);
   return list;
+}
+var mapGeoRenderTimer = null;
+function scheduleGeoResolve(places){
+  places.forEach(function(place){
+    geoLookupAsync(place).then(function(res){
+      if(!res) return;
+      if(mapGeoRenderTimer) return;
+      mapGeoRenderTimer = setTimeout(function(){
+        mapGeoRenderTimer = null;
+        if(state.view === 'map'){ mapLastSig = ''; renderMapPanel(); }
+        if(state.openId) refreshDrawerMap();
+      }, 60);
+    });
+  });
+}
+function refreshDrawerMap(){
+  if(!state.openId) return;
+  var r = getReq(state.openId);
+  if(!r) return;
+  var sec = elDrawer.querySelector('.drawer-map-sec');
+  if(sec){ sec.outerHTML = drawerMapHTML(r); initDrawerMap(r); }
 }
 function mapRouteData(){
   var all = mapWaypoints();
@@ -2923,6 +2991,98 @@ function fmtDistance(m){
   if(m < 1000) return Math.round(m) + 'm';
   return (m / 1000).toFixed(m >= 10000 ? 0 : 1) + 'km';
 }
+/* 최단 동선 안내용 거리 표기: 30km, 21.4km, 8.6km 처럼 보기 좋게 */
+function fmtKm(m){
+  if(m == null || !isFinite(m)) return '';
+  if(m < 1000) return Math.round(m) + 'm';
+  var km = m / 1000;
+  if(Math.abs(km - Math.round(km)) < 0.05) return Math.round(km) + 'km';
+  return (km >= 10 ? km.toFixed(1) : km.toFixed(1)) + 'km';
+}
+function routeDistanceMeters(pts){
+  var t = 0;
+  for(var i=1;i<pts.length;i++){ if(pts[i-1] && pts[i]) t += distanceMeters(pts[i-1], pts[i]); }
+  return t;
+}
+/* 최단 동선(TSP) — Nearest Neighbor 로 출발점별 경로를 만들고 2-opt 로 개선해 가장 짧은 순서를 고른다. */
+function optimizeOrder(pts){
+  var n = pts ? pts.length : 0;
+  var identity = [];
+  for(var k=0;k<n;k++) identity.push(k);
+  if(n <= 2) return identity;
+  var d = [];
+  for(var i=0;i<n;i++){
+    d.push([]);
+    for(var j=0;j<n;j++){ d[i][j] = (i === j) ? 0 : distanceMeters(pts[i], pts[j]); }
+  }
+  function nn(start){
+    var used = new Array(n), p = [start], cur = start;
+    used[start] = 1;
+    for(var step=1; step<n; step++){
+      var best = -1, bd = Infinity;
+      for(var j=0;j<n;j++){ if(!used[j] && d[cur][j] < bd){ bd = d[cur][j]; best = j; } }
+      used[best] = 1; p.push(best); cur = best;
+    }
+    return p;
+  }
+  function pathLen(p){
+    var s = 0;
+    for(var q=1;q<p.length;q++) s += d[p[q-1]][p[q]];
+    return s;
+  }
+  function twoOpt(p){
+    var improved = true, guard = 0;
+    while(improved && guard < 80){
+      improved = false; guard++;
+      for(var a=0; a<n-1; a++){
+        for(var b=a+1; b<n; b++){
+          var pre = a > 0 ? d[p[a-1]][p[a]] : 0;
+          var post = b < n-1 ? d[p[b]][p[b+1]] : 0;
+          var nPre = a > 0 ? d[p[a-1]][p[b]] : 0;
+          var nPost = b < n-1 ? d[p[a]][p[b+1]] : 0;
+          if(nPre + nPost + 1e-6 < pre + post){
+            var lo = a, hi = b;
+            while(lo < hi){ var tmp = p[lo]; p[lo] = p[hi]; p[hi] = tmp; lo++; hi--; }
+            improved = true;
+          }
+        }
+      }
+    }
+    return p;
+  }
+  var bestP = null, bestLen = Infinity;
+  for(var s0=0; s0<n; s0++){
+    var p0 = twoOpt(nn(s0));
+    var len = pathLen(p0);
+    if(len < bestLen - 1e-6){ bestLen = len; bestP = p0; }
+  }
+  return bestP || identity;
+}
+function optResultText(opt, count){
+  if(!opt) return '';
+  if(opt.saved > 30){
+    return '총 ' + fmtKm(opt.before) + ' → ' + fmtKm(opt.after) + ' (' + fmtKm(opt.saved) + ' 단축' + (count ? ' · ' + count + '곳' : '') + ')';
+  }
+  return '이미 최단에 가까운 동선입니다 · 총 ' + fmtKm(opt.after) + (count ? ' · ' + count + '곳' : '');
+}
+/* 지도 탭: 현재 동선을 최단 순서로 재배열해 저장하고 단축 거리 배지를 보여 준다. */
+function optimizeMapRoute(){
+  var data = mapRouteData();
+  var route = data.route;
+  if(route.length < 2){ toast('최단 동선을 계산할 장소가 2곳 이상 필요합니다'); return; }
+  var before = routeDistanceMeters(route);
+  var ord = optimizeOrder(route);
+  var after = routeDistanceMeters(ord.map(function(i){ return route[i]; }));
+  var st = ensureStoredOrder(data.all);
+  var optKeys = ord.map(function(i){ return route[i].key; });
+  var rest = (st.order || []).filter(function(k){ return optKeys.indexOf(k) < 0; });
+  st.order = optKeys.concat(rest);
+  st.opt = {before: Math.round(before), after: Math.round(after), saved: Math.max(0, Math.round(before - after)), at: Date.now()};
+  saveMapRoutes();
+  mapLastSig = '';
+  renderMapPanel();
+  toast('⚡ 최단 동선: ' + optResultText(st.opt, route.length));
+}
 function cleanPlaceName(s){
   return String(s || '').split(',').map(function(x){ return x.trim(); }).filter(function(x){
     return x && !/^\d{5}$/.test(x) && x !== '대한민국' && x !== 'South Korea';
@@ -2943,10 +3103,178 @@ function reverseGeocode(lat, lng){
     return '';
   });
 }
-function nominatimSearch(q){
-  var url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&accept-language=ko&q=' +
+/* ---------- 장소명 스마트 매칭: 내장 좌표 사전(0ms) → Nominatim(캐시) ----------
+   OOH 실무 장소명은 '서울 용산 - 용산 CGV IMAX관', '서울 도산 (카페 포스터)',
+   '롯데시네마 (월드타워점)', '여의도 IFC몰'처럼 부가어·하이픈·괄호가 섞인다.
+   1) 서울/수도권 주요 OOH 거점 내장 사전을 키워드(긴 것 우선)로 즉시 매칭하고,
+   2) 사전에 없으면 문자열을 정제해 Nominatim 조회 후 localStorage 에 캐시한다. */
+var GEO_CACHE_KEY = 'bpco.geo.cache.v1';
+var GEO_DICT = [
+  {name:'용산 CGV 아이파크몰', keys:['용산cgv','cgv용산','용산아이파크몰','아이파크몰','cgv아이파크몰'], lat:37.5296, lng:126.9652, addr:'서울 용산구 한강대로23길 55 아이파크몰'},
+  {name:'용산역', keys:['용산역','용산'], lat:37.5298, lng:126.9648, addr:'서울 용산구 한강대로 23 용산역 일대'},
+  {name:'롯데시네마 월드타워', keys:['롯데시네마월드타워점','롯데시네마월드타워','롯데월드타워','월드타워','롯데월드몰'], lat:37.5126, lng:127.1025, addr:'서울 송파구 올림픽로 300 롯데월드타워'},
+  {name:'잠실역', keys:['잠실역','잠실'], lat:37.5133, lng:127.1001, addr:'서울 송파구 올림픽로 265 잠실역 일대'},
+  {name:'여의도 IFC몰', keys:['여의도ifc몰','ifc몰','여의도ifc','ifc서울'], lat:37.5253, lng:126.9259, addr:'서울 영등포구 국제금융로 10 IFC몰'},
+  {name:'여의도', keys:['여의도역','여의도공원','여의도'], lat:37.5219, lng:126.9245, addr:'서울 영등포구 여의도동 일대'},
+  {name:'도산공원', keys:['도산공원','도산'], lat:37.5234, lng:127.0348, addr:'서울 강남구 도산대로45길 20 도산공원'},
+  {name:'도산대로', keys:['도산대로'], lat:37.5195, lng:127.0320, addr:'서울 강남구 도산대로 일대'},
+  {name:'이태원역', keys:['이태원역','이태원'], lat:37.5345, lng:126.9944, addr:'서울 용산구 이태원로 일대 (이태원역)'},
+  {name:'성수역', keys:['성수역','성수동','성수'], lat:37.5446, lng:127.0559, addr:'서울 성동구 아차산로 100 성수역'},
+  {name:'강남역', keys:['강남역','강남대로','강남'], lat:37.4979, lng:127.0276, addr:'서울 강남구 강남대로 396 강남역'},
+  {name:'홍대입구역', keys:['홍대입구역','홍대입구','홍대'], lat:37.5576, lng:126.9237, addr:'서울 마포구 양화로 160 홍대입구역'},
+  {name:'코엑스', keys:['코엑스','coex','삼성역','삼성동','삼성'], lat:37.5115, lng:127.0590, addr:'서울 강남구 영동대로 513 코엑스'},
+  {name:'명동', keys:['명동역','명동'], lat:37.5636, lng:126.9834, addr:'서울 중구 명동길 일대'},
+  {name:'건대입구역', keys:['건대입구역','건대입구','건대','건국대'], lat:37.5407, lng:127.0693, addr:'서울 광진구 화양동 건대입구역 일대'},
+  {name:'왕십리역', keys:['왕십리역','왕십리'], lat:37.5613, lng:127.0371, addr:'서울 성동구 왕십리광장로 17 왕십리역'},
+  {name:'신촌역', keys:['신촌역','신촌'], lat:37.5559, lng:126.9368, addr:'서울 서대문구 신촌동 일대 (신촌역)'},
+  {name:'합정역', keys:['합정역','합정'], lat:37.5495, lng:126.9137, addr:'서울 마포구 합정동 일대 (합정역)'},
+  {name:'압구정역', keys:['압구정역','압구정'], lat:37.5271, lng:127.0284, addr:'서울 강남구 압구정로 일대 (압구정역)'},
+  {name:'압구정로데오', keys:['압구정로데오','로데오'], lat:37.5274, lng:127.0406, addr:'서울 강남구 압구정로데오역 일대'},
+  {name:'청담역', keys:['청담역','청담'], lat:37.5191, lng:127.0530, addr:'서울 강남구 도산대로 일대 (청담역)'},
+  {name:'신사역', keys:['신사역','신사동','신사'], lat:37.5161, lng:127.0202, addr:'서울 강남구 신사역 일대'},
+  {name:'가로수길', keys:['가로수길'], lat:37.5204, lng:127.0230, addr:'서울 강남구 신사동 가로수길'},
+  {name:'논현역', keys:['논현역','논현'], lat:37.5112, lng:127.0216, addr:'서울 강남구 논현역 일대'},
+  {name:'선릉역', keys:['선릉역','선릉'], lat:37.5045, lng:127.0489, addr:'서울 강남구 선릉역 일대'},
+  {name:'역삼역', keys:['역삼역','역삼','테헤란로'], lat:37.5006, lng:127.0366, addr:'서울 강남구 테헤란로 일대 (역삼역)'},
+  {name:'교대역', keys:['교대역','교대'], lat:37.4934, lng:127.0144, addr:'서울 서초구 교대역 일대'},
+  {name:'사당역', keys:['사당역','사당'], lat:37.4767, lng:126.9816, addr:'서울 동작구 사당역 일대'},
+  {name:'신림역', keys:['신림역','신림'], lat:37.4842, lng:126.9296, addr:'서울 관악구 신림역 일대'},
+  {name:'영등포역', keys:['영등포역','영등포'], lat:37.5156, lng:126.9074, addr:'서울 영등포구 영등포역 일대'},
+  {name:'공덕역', keys:['공덕역','공덕'], lat:37.5436, lng:126.9516, addr:'서울 마포구 공덕역 일대'},
+  {name:'마포역', keys:['마포역','마포'], lat:37.5396, lng:126.9455, addr:'서울 마포구 마포역 일대'},
+  {name:'상암 DMC', keys:['상암dmc','상암','dmc','월드컵경기장'], lat:37.5760, lng:126.9004, addr:'서울 마포구 상암동 DMC 일대'},
+  {name:'연남동', keys:['연남동','연남'], lat:37.5626, lng:126.9255, addr:'서울 마포구 연남동 일대'},
+  {name:'상수역', keys:['상수역','상수'], lat:37.5479, lng:126.9226, addr:'서울 마포구 상수역 일대'},
+  {name:'망원역', keys:['망원역','망원'], lat:37.5560, lng:126.9016, addr:'서울 마포구 망원역 일대'},
+  {name:'서울숲', keys:['서울숲'], lat:37.5444, lng:127.0374, addr:'서울 성동구 뚝섬로 273 서울숲'},
+  {name:'뚝섬역', keys:['뚝섬역','뚝섬'], lat:37.5472, lng:127.0473, addr:'서울 성동구 뚝섬역 일대'},
+  {name:'서울역', keys:['서울역'], lat:37.5547, lng:126.9707, addr:'서울 중구 한강대로 405 서울역'},
+  {name:'광화문', keys:['광화문'], lat:37.5716, lng:126.9769, addr:'서울 종로구 광화문광장 일대'},
+  {name:'종로3가', keys:['종로3가','종로'], lat:37.5704, lng:126.9920, addr:'서울 종로구 종로3가역 일대'},
+  {name:'을지로입구', keys:['을지로입구','을지로'], lat:37.5660, lng:126.9826, addr:'서울 중구 을지로입구역 일대'},
+  {name:'한남동', keys:['한남동','한남'], lat:37.5343, lng:127.0030, addr:'서울 용산구 한남동 일대'},
+  {name:'이촌역', keys:['이촌역','이촌'], lat:37.5223, lng:126.9744, addr:'서울 용산구 이촌역 일대'},
+  {name:'반포', keys:['반포한강공원','반포역','반포'], lat:37.5060, lng:126.9950, addr:'서울 서초구 반포동 일대'},
+  {name:'고속터미널', keys:['고속터미널','센트럴시티'], lat:37.5046, lng:127.0049, addr:'서울 서초구 신반포로 188 고속터미널'},
+  {name:'천호역', keys:['천호역','천호'], lat:37.5383, lng:127.1233, addr:'서울 강동구 천호역 일대'},
+  {name:'올림픽공원', keys:['올림픽공원'], lat:37.5200, lng:127.1215, addr:'서울 송파구 올림픽로 424 올림픽공원'},
+  {name:'대학로', keys:['대학로','혜화'], lat:37.5822, lng:127.0018, addr:'서울 종로구 대학로 일대 (혜화역)'},
+  {name:'판교역', keys:['판교역','판교테크노밸리','판교'], lat:37.3947, lng:127.1112, addr:'경기 성남시 분당구 판교역로 일대'},
+  {name:'일산', keys:['일산','정발산'], lat:37.6585, lng:126.7700, addr:'경기 고양시 일산동구 일대'},
+  {name:'마곡', keys:['마곡나루','마곡'], lat:37.5600, lng:126.8270, addr:'서울 강서구 마곡동 일대'},
+  {name:'김포공항', keys:['김포공항'], lat:37.5624, lng:126.8014, addr:'서울 강서구 김포공항역 일대'},
+  {name:'수원역', keys:['수원역','수원'], lat:37.2658, lng:127.0007, addr:'경기 수원시 매산로1가 수원역 일대'},
+  {name:'송도', keys:['송도','센트럴파크역'], lat:37.3925, lng:126.6390, addr:'인천 연수구 송도동 일대'},
+  {name:'부산 서면', keys:['부산서면','서면역','서면'], lat:35.1579, lng:129.0595, addr:'부산 부산진구 서면 일대 (서면역)'},
+  {name:'부산 해운대', keys:['해운대역','해운대'], lat:35.1632, lng:129.1632, addr:'부산 해운대구 해운대 일대'},
+  {name:'대구 동성로', keys:['동성로','대구'], lat:35.8693, lng:128.5952, addr:'대구 중구 동성로 일대'},
+  {name:'대전 둔산', keys:['둔산동','둔산','대전'], lat:36.3510, lng:127.3770, addr:'대전 서구 둔산동 일대'},
+  {name:'제주', keys:['제주시','제주'], lat:33.4996, lng:126.5312, addr:'제주 제주시 일대'}
+];
+var GEO_MEM = null;
+var GEO_KEY_FLAT = null;
+var GEO_INFLIGHT = {};
+var GEO_FAIL = {};
+var GEO_LAST_REQ_AT = 0;
+var GEO_QUEUE = Promise.resolve();
+
+function geoNorm(s){
+  return String(s || '').toLowerCase()
+    .replace(/[\s\u00a0]+/g, '')
+    .replace(/[()\[\]{}·•\-_\/|,.;:'"`~!@#$%^&*+=?<>]/g, '');
+}
+function geoKeysSorted(){
+  if(GEO_KEY_FLAT) return GEO_KEY_FLAT;
+  GEO_KEY_FLAT = [];
+  GEO_DICT.forEach(function(e){
+    (e.keys || []).forEach(function(k){ GEO_KEY_FLAT.push({key: String(k).toLowerCase(), entry: e}); });
+  });
+  GEO_KEY_FLAT.sort(function(a, b){ return b.key.length - a.key.length; });
+  return GEO_KEY_FLAT;
+}
+function geoDictLookup(place){
+  var norm = geoNorm(place);
+  if(!norm || norm.length < 2) return null;
+  var flat = geoKeysSorted();
+  for(var i=0;i<flat.length;i++){
+    if(flat[i].key && norm.indexOf(flat[i].key) >= 0){
+      var e = flat[i].entry;
+      return {lat:e.lat, lng:e.lng, address:e.addr || '', name:e.name, src:'dict', matched:flat[i].key};
+    }
+  }
+  return null;
+}
+/* Nominatim 조회용 문자열 정제: 매체 설명·부가어 제거, 괄호/하이픈 정리 */
+function geoCleanQuery(place){
+  var s = String(place || '').trim();
+  if(!s) return '';
+  s = s.split('·')[0];
+  s = s.replace(/[•|]/g, ' ');
+  s = s.replace(/(옥외\s*전광판|전광판|디지털\s*사이니지|사이니지|미디어폴|미디어보드|버스\s*쉘터|led\s*스크린|옥외\s*광고|카페\s*포스터|포스터|스크린)/gi, ' ');
+  s = s.replace(/[-–—]+/g, ' ');
+  s = s.replace(/[()\[\]{}]/g, ' ');
+  s = s.replace(/[^\w가-힣\s]/g, ' ');
+  return s.replace(/\s+/g, ' ').trim();
+}
+function geoCacheLoad(){
+  if(GEO_MEM) return GEO_MEM;
+  GEO_MEM = {};
+  try{
+    var raw = localStorage.getItem(GEO_CACHE_KEY);
+    if(raw){
+      var obj = JSON.parse(raw);
+      var items = (obj && obj.items) || {};
+      Object.keys(items).forEach(function(k){
+        var it = items[k];
+        if(it && isFinite(Number(it.lat)) && isFinite(Number(it.lng))){
+          GEO_MEM[k] = {lat: Number(it.lat), lng: Number(it.lng), address: it.address || '', name: it.name || '', at: it.at || 0, q: it.q || ''};
+        }
+      });
+    }
+  }catch(e){ GEO_MEM = {}; }
+  return GEO_MEM;
+}
+function geoCacheSave(){
+  try{
+    var mem = geoCacheLoad();
+    var keys = Object.keys(mem);
+    if(keys.length > 240){
+      keys.sort(function(a, b){ return (mem[a].at || 0) - (mem[b].at || 0); });
+      keys.slice(0, keys.length - 200).forEach(function(k){ delete mem[k]; });
+    }
+    localStorage.setItem(GEO_CACHE_KEY, JSON.stringify({v:1, items:mem}));
+  }catch(e){}
+}
+function geoCacheKey(place){
+  var q = geoCleanQuery(place);
+  return q ? ('q:' + geoNorm(q)) : '';
+}
+/* 내장 사전 → 캐시 순 즉시(0ms) 조회 */
+function geoLocalLookup(place){
+  var p = String(place || '').trim();
+  if(!p) return null;
+  var d = geoDictLookup(p);
+  if(d) return d;
+  var mem = geoCacheLoad();
+  var k = geoCacheKey(p);
+  if(k && mem[k]){
+    var it = mem[k];
+    return {lat: Number(it.lat), lng: Number(it.lng), address: it.address || '', name: it.name || p, src:'cache'};
+  }
+  return null;
+}
+function geoNamesSearch(q){
+  var url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&accept-language=ko&countrycodes=kr&q=' +
     encodeURIComponent(q);
-  return fetch(url, { headers: { 'Accept': 'application/json' } }).then(function(r){
+  var run = GEO_QUEUE.then(function(){
+    var wait = Math.max(0, 1100 - (Date.now() - GEO_LAST_REQ_AT));
+    return new Promise(function(res){ setTimeout(res, wait); }).then(function(){
+      GEO_LAST_REQ_AT = Date.now();
+      return fetch(url, { headers: { 'Accept': 'application/json' } });
+    });
+  });
+  GEO_QUEUE = run.then(function(){}, function(){});
+  return run.then(function(r){
     if(!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   }).then(function(arr){
@@ -2959,6 +3287,33 @@ function nominatimSearch(q){
     });
     return out;
   });
+}
+function geoLookupAsync(place){
+  var p = String(place || '').trim();
+  var local = geoLocalLookup(p);
+  if(local) return Promise.resolve(local);
+  var q = geoCleanQuery(p);
+  var key = q ? ('q:' + geoNorm(q)) : '';
+  if(!q || q.length < 2) return Promise.resolve(null);
+  if(GEO_INFLIGHT[key]) return GEO_INFLIGHT[key];
+  if(GEO_FAIL[key] && (Date.now() - GEO_FAIL[key] < 300000)) return Promise.resolve(null);
+  var promise = geoNamesSearch(q).then(function(list){
+    delete GEO_INFLIGHT[key];
+    if(!list || !list.length){ GEO_FAIL[key] = Date.now(); return null; }
+    var it = list[0];
+    var rec = {lat: it.lat, lng: it.lng, address: it.address || '', name: it.name || q, at: Date.now(), q: q};
+    var mem = geoCacheLoad();
+    mem[key] = rec;
+    geoCacheSave();
+    delete GEO_FAIL[key];
+    return {lat: rec.lat, lng: rec.lng, address: rec.address, name: rec.name, src: 'nominatim'};
+  }).catch(function(){
+    delete GEO_INFLIGHT[key];
+    GEO_FAIL[key] = Date.now();
+    return null;
+  });
+  GEO_INFLIGHT[key] = promise;
+  return promise;
 }
 
 /* ---------- 지도 필터 · 목록 · 상세 ---------- */
@@ -2995,7 +3350,7 @@ function routeItemHTML(w, idx, count){
     '<button class="route-main" type="button" data-act="map-select" data-key="' + esc(w.key) + '">' +
       '<span class="route-num">' + (w.num || '–') + '</span>' +
       '<span class="route-copy">' +
-        '<b>' + esc(w.place || '장소명 미입력') + '</b>' +
+        '<b>' + esc(w.place || '장소명 미입력') + (w.auto ? '<span class="route-auto" title="장소명으로 자동 위치 연결">자동</span>' : '') + '</b>' +
         '<span>' + esc(w.r.advertiser) + ' · ' + esc(statusLabel(w.r)) + ' · ' + esc(fmtShort(w.s.start)) + '–' + esc(fmtShort(w.s.end || w.s.start)) + '</span>' +
         (w.s.mediaInfo ? '<em>' + esc(w.s.mediaInfo.replace(/\s+/g, ' ').slice(0, 42)) + '</em>' : '') +
       '</span>' +
@@ -3017,7 +3372,7 @@ function mapDetailHTML(w){
   var img = hasPlaceImg ? s.scheduleImage : (r.scheduleImage || '');
   var imgName = hasPlaceImg ? (s.scheduleImageName || (place + ' 편성표')) : (r.scheduleImageName || '요청 공통 편성표');
   var imgIdxAttr = hasPlaceImg ? (' data-idx="' + w.idx + '"') : '';
-  var addr = s.address || '';
+  var addr = s.address || (w.auto && w.autoAddr ? w.autoAddr : '');
   var addrText = addr || (w.has ? (w.lat.toFixed(5) + ', ' + w.lng.toFixed(5)) : '');
   var navLinks = '';
   if(w.has){
@@ -3059,7 +3414,9 @@ function mapDetailHTML(w){
       '<button class="icon-btn" type="button" data-act="map-deselect" aria-label="선택 해제">✕</button>' +
     '</div>' +
     '<div class="map-detail-addr">📍 <b' + (addrText ? '' : ' style="color:var(--muted-2)"') + '>' +
-      esc(addrText || '위치 좌표가 아직 없습니다') + '</b></div>' +
+      esc(addrText || '위치 좌표가 아직 없습니다') +
+      (w.auto ? '<span class="map-auto-tag" title="장소명으로 자동으로 찾은 위치입니다">자동 위치 연결</span>' : '') +
+    '</b></div>' +
     navLinks + media + sched + brief +
     '<div class="map-detail-actions">' +
       '<button class="btn btn-primary" type="button" data-act="open" data-id="' + esc(r.code) + '">요청서 상세 보기</button>' +
@@ -3068,13 +3425,14 @@ function mapDetailHTML(w){
   '</div>';
 }
 function mapUnlocatedHTML(unlocated){
-  if(!unlocated.length) return '<div class="map-unloc-empty">모든 장소에 위치가 지정되어 있습니다.</div>';
+  if(!unlocated.length) return '<div class="map-unloc-empty">모든 장소에 위치가 자동 연결되어 있습니다.</div>';
   return '<div class="unloc-list">' + unlocated.map(function(w){
     return '<div class="unloc-item">' +
       '<div class="unloc-main"><b>' + esc(w.place || '장소명 미입력') + '</b>' +
-        '<span>' + esc(w.r.code) + ' · ' + esc(w.r.part) + ' · ' + esc(w.r.advertiser) + ' · ' + esc(statusLabel(w.r)) + '</span></div>' +
+        '<span>' + esc(w.r.code) + ' · ' + esc(w.r.part) + ' · ' + esc(w.r.advertiser) + ' · ' + esc(statusLabel(w.r)) +
+          (w.place ? ' · 위치를 찾지 못했습니다' : ' · 장소명을 입력하면 자동으로 위치를 찾습니다') + '</span></div>' +
       '<button class="btn btn-sm btn-ghost" type="button" data-act="map-select" data-key="' + esc(w.key) + '">상세 보기</button>' +
-      (canEdit(w.r) ? '<button class="btn btn-sm btn-ghost" type="button" data-act="edit" data-id="' + esc(w.r.code) + '">위치 지정</button>' : '') +
+      (canEdit(w.r) ? '<button class="btn btn-sm btn-ghost" type="button" data-act="edit" data-id="' + esc(w.r.code) + '">위치 수정</button>' : '') +
     '</div>';
   }).join('') + '</div>';
 }
@@ -3103,9 +3461,20 @@ function renderMapPanel(){
   var list = document.getElementById('mapRouteList');
   if(list){
     if(!data.located.length){
-      list.innerHTML = '<li class="route-empty">현재 필터에 좌표가 지정된 장소가 없습니다.<br>요청서를 수정해 장소 위치를 검색하거나 지도에서 지정하면 동선에 표시됩니다.</li>';
+      list.innerHTML = '<li class="route-empty">현재 필터에 위치가 있는 장소가 없습니다.<br>장소명을 입력하거나 요청서를 수정해 위치를 지정하면 동선에 표시됩니다.</li>';
     } else {
       list.innerHTML = data.located.map(function(w, idx){ return routeItemHTML(w, idx, data.located.length); }).join('');
+    }
+  }
+  var badge = document.getElementById('mapOptBadge');
+  if(badge){
+    var st = mapRouteState();
+    if(st.opt && data.route.length > 1){
+      badge.className = 'map-opt-badge show' + (st.opt.saved > 30 ? ' is-saved' : '');
+      badge.innerHTML = '<b>⚡ 최단 동선 추천 순서</b><span>' + esc(optResultText(st.opt, data.route.length)) + '</span>';
+    } else {
+      badge.className = 'map-opt-badge';
+      badge.innerHTML = '';
     }
   }
   var detail = document.getElementById('mapDetail');
@@ -3117,7 +3486,7 @@ function renderMapPanel(){
   var unEl = document.getElementById('mapUnlocated');
   var hint = document.getElementById('mapUnlocatedHint');
   if(unEl){
-    if(hint) hint.textContent = data.unlocated.length ? (data.unlocated.length + '곳 · 위치를 지정하면 동선에 합류합니다') : '';
+    if(hint) hint.textContent = data.unlocated.length ? (data.unlocated.length + '곳 · 장소명을 입력하면 자동으로 위치를 찾아 동선에 합류합니다') : '';
     unEl.innerHTML = mapUnlocatedHTML(data.unlocated);
   }
   renderMapCanvas(data);
@@ -3229,6 +3598,7 @@ function moveWaypoint(key, dir){
   var j = i + dir;
   if(i < 0 || j < 0 || j >= st.order.length) return;
   var t = st.order[i]; st.order[i] = st.order[j]; st.order[j] = t;
+  st.opt = null;
   saveMapRoutes();
   renderMapPanel();
 }
@@ -3237,6 +3607,7 @@ function toggleWaypoint(key){
   var ex = st.excluded;
   var i = ex.indexOf(key);
   if(i >= 0) ex.splice(i, 1); else ex.push(key);
+  st.opt = null;
   saveMapRoutes();
   renderMapPanel();
 }
@@ -3264,7 +3635,7 @@ function copyMapRoute(){
   });
 }
 
-/* ---------- 등록/수정 폼: 장소별 위치 검색 · 미니 지도 · 편성표 ---------- */
+/* ---------- 등록/수정 폼: 장소명 자동 위치 매칭 · 미세 조정 미니 지도 · 편성표 ---------- */
 function findRowMap(row){
   for(var i=0;i<formMiniMaps.length;i++){ if(formMiniMaps[i].row === row) return formMiniMaps[i]; }
   return null;
@@ -3315,10 +3686,22 @@ function initRowMiniMap(row){
   setTimeout(function(){ try{ map.invalidateSize(); }catch(e){} }, 80);
   return entryObj;
 }
+function setRowAutoStatus(row, kind, html){
+  var box = row ? row.querySelector('.mset-auto') : null;
+  if(!box) return;
+  if(!kind){ box.className = 'mset-auto'; box.innerHTML = ''; return; }
+  box.className = 'mset-auto show is-' + kind;
+  box.innerHTML = html;
+}
 function applyRowCoords(row, lat, lng, doReverse){
   var la = Math.round(lat * 1e6) / 1e6, ln = Math.round(lng * 1e6) / 1e6;
   row.querySelector('.mset-lat').value = String(la);
   row.querySelector('.mset-lng').value = String(ln);
+  if(doReverse){
+    row.dataset.geoAuto = '0';
+    setRowAutoStatus(row, 'manual', '📍 지도에서 지정한 위치: <b>' + la.toFixed(4) + ', ' + ln.toFixed(4) + '</b>' +
+      '<button class="link-btn" type="button" data-act="place-tune">지도에서 미세 조정</button>');
+  }
   placeLocSummary(row);
   var entry = findRowMap(row);
   if(entry){
@@ -3341,52 +3724,137 @@ function applyRowCoords(row, lat, lng, doReverse){
 function clearRowCoords(row){
   row.querySelector('.mset-lat').value = '';
   row.querySelector('.mset-lng').value = '';
+  row.dataset.geoAuto = '0';
   var entry = findRowMap(row);
   if(entry && entry.marker){ try{ entry.map.removeLayer(entry.marker); }catch(e){} entry.marker = null; }
   placeLocSummary(row);
 }
-function searchPlaceFromRow(row){
-  var input = row.querySelector('.mset-search');
-  var box = row.querySelector('.mset-search-results');
-  if(!input || !box) return;
-  var q = (input.value || '').trim();
-  if(q.length < 2){ toast('검색어를 2글자 이상 입력해 주세요'); input.focus(); return; }
-  box.hidden = false;
-  box.innerHTML = '<div class="search-msg">위치를 검색하는 중…</div>';
-  nominatimSearch(q).then(function(list){
-    if(!row.isConnected) return;
-    row._lastSearch = list;
-    if(!list.length){
-      box.innerHTML = '<div class="search-msg">검색 결과가 없습니다. 다른 검색어를 입력하거나 지도에서 직접 눌러 위치를 지정해 보세요.</div>';
-      return;
-    }
-    box.innerHTML = list.map(function(it, i){
-      return '<button class="search-item" type="button" data-act="place-result" data-idx="' + i + '">' +
-        '<b>' + esc(it.name) + '</b><span>' + esc(it.address) + '</span></button>';
-    }).join('');
-  }).catch(function(e){
-    if(row.isConnected) box.innerHTML = '<div class="search-msg">위치 검색에 실패했습니다 · ' + esc((e && e.message) || '네트워크 오류') + '</div>';
+/* 장소명 → 자동 위치 매칭: 내장 사전/캐시는 즉시(0ms), 없으면 Nominatim 조회 후 캐시 */
+function applyAutoGeo(row, hit, place){
+  if(!hit || !row || !row.isConnected) return;
+  var addrEl = row.querySelector('.mset-address');
+  if(addrEl && (!(addrEl.value || '').trim() || row.dataset.autoAddr === '1')){
+    addrEl.value = hit.address || hit.name || '';
+    row.dataset.autoAddr = '1';
+  }
+  row.dataset.geoAuto = '1';
+  applyRowCoords(row, hit.lat, hit.lng, false);
+  var la = Number(hit.lat).toFixed(4), ln = Number(hit.lng).toFixed(4);
+  var srcTxt = hit.src === 'dict' ? '내장 좌표 사전' : (hit.src === 'cache' ? '캐시' : 'Nominatim');
+  setRowAutoStatus(row, 'ok', '📍 자동 위치 연결: <b>' + esc(hit.name || hit.address || place) + '</b>' +
+    '<span class="auto-meta">' + esc(srcTxt) + ' · ' + la + ', ' + ln + '</span>' +
+    '<button class="link-btn" type="button" data-act="place-tune">지도에서 미세 조정</button>');
+  placeLocSummary(row);
+}
+function autoGeoRow(row, force){
+  if(!row || !row.isConnected) return;
+  var input = row.querySelector('.mset-place');
+  if(!input) return;
+  var place = (input.value || '').trim();
+  if(!force && row.dataset.geoQuery === place && row.dataset.geoAuto === '1') return;
+  row.dataset.geoQuery = place;
+  if(place.length < 2){
+    if(row.dataset.geoAuto === '1'){ clearRowCoords(row); }
+    setRowAutoStatus(row, '', '');
+    return;
+  }
+  var hit = geoLocalLookup(place);
+  if(hit){ applyAutoGeo(row, hit, place); return; }
+  row._geoSeq = (row._geoSeq || 0) + 1;
+  var seq = row._geoSeq;
+  setRowAutoStatus(row, 'loading', '<span class="auto-spin"></span> 📍 위치를 찾는 중… <b>' + esc(place) + '</b>');
+  geoLookupAsync(place).then(function(res){
+    if(!row.isConnected || row._geoSeq !== seq) return;
+    if(res){ applyAutoGeo(row, res, place); return; }
+    if(row.dataset.geoAuto === '1'){ clearRowCoords(row); }
+    setRowAutoStatus(row, 'err', '📍 위치를 찾지 못했습니다 · 장소명을 더 구체적으로 적거나 <button class="link-btn" type="button" data-act="place-tune">지도에서 미세 조정</button>');
   });
 }
-function applyPlaceResult(row, idx){
-  var it = (row._lastSearch || [])[idx];
-  if(!it) return;
-  var details = row.querySelector('.mset-geo');
-  var addr = row.querySelector('.mset-address');
-  var placeIn = row.querySelector('.mset-place');
-  if(addr) addr.value = it.address;
-  row.dataset.autoAddr = '1';
-  if(placeIn && !placeIn.value.trim()) placeIn.value = it.name;
-  var box = row.querySelector('.mset-search-results');
-  if(box){ box.hidden = true; box.innerHTML = ''; }
-  if(details && !details.open) details.open = true;
-  var entry = initRowMiniMap(row);
-  applyRowCoords(row, it.lat, it.lng, false);
-  if(entry){
-    try{ entry.map.setView([it.lat, it.lng], 16); }catch(e){}
-    setTimeout(function(){ try{ entry.map.invalidateSize(); }catch(e){} }, 120);
+function tuneRowMap(row){
+  if(!row) return;
+  var d = row.querySelector('.mset-geo');
+  if(d && !d.open){ d.open = true; initRowMiniMap(row); }
+  var ent = findRowMap(row);
+  if(ent){
+    setTimeout(function(){
+      try{
+        ent.map.invalidateSize();
+        var la = coordNum(row.querySelector('.mset-lat').value), ln = coordNum(row.querySelector('.mset-lng').value);
+        if(la !== null && ln !== null) ent.map.setView([la, ln], 15);
+      }catch(e){}
+    }, 80);
   }
-  toast('위치를 지정했습니다 · ' + it.name);
+  if(d && d.scrollIntoView){ try{ d.scrollIntoView({block:'nearest'}); }catch(e){} }
+}
+/* ---------- 여러 장소 한 번에 추가 ---------- */
+function parseBulkPlaces(text){
+  var seen = {}, out = [];
+  String(text || '').split(/[\n,;，、]+/).forEach(function(raw){
+    var s = String(raw || '').replace(/^\s*(\d+[\.\)]\s*|[-•*]\s*)/, '').trim();
+    if(!s) return;
+    var k = s.replace(/\s+/g, ' ').toLowerCase();
+    if(seen[k]) return;
+    seen[k] = 1;
+    out.push(s);
+  });
+  return out;
+}
+function updateBulkCount(){
+  var ta = document.getElementById('placeBulkText');
+  var cnt = document.getElementById('placeBulkCount');
+  if(!ta || !cnt) return;
+  cnt.textContent = parseBulkPlaces(ta.value).length + '곳';
+}
+function applyBulkPlaces(){
+  var box = document.getElementById('placeBulkBox');
+  var ta = document.getElementById('placeBulkText');
+  var pBox = document.getElementById('placeSets');
+  if(!box || !ta || !pBox) return;
+  var list = parseBulkPlaces(ta.value);
+  if(!list.length){ toast('추가할 장소를 한 곳 이상 입력해 주세요'); ta.focus(); return; }
+  var rows = pBox.querySelectorAll('.place-row');
+  var first = rows[0] || null;
+  var tStart = first ? (first.querySelector('.mset-start').value || '') : '';
+  var tEnd = first ? (first.querySelector('.mset-end').value || '') : '';
+  var existing = {};
+  for(var i=0;i<rows.length;i++){
+    var pv = (rows[i].querySelector('.mset-place').value || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    if(pv) existing[pv] = 1;
+  }
+  var created = [], startIdx = 0, added = 0;
+  if(first){
+    var fPlace = first.querySelector('.mset-place');
+    var blank = !(fPlace.value || '').trim() &&
+      !(first.querySelector('.mset-address').value || '').trim() &&
+      !(first.querySelector('.mset-media').value || '').trim() &&
+      !(first.querySelector('.mset-img-data').value || '');
+    if(blank && !existing[list[0].replace(/\s+/g, ' ').toLowerCase()]){
+      fPlace.value = list[0];
+      existing[list[0].replace(/\s+/g, ' ').toLowerCase()] = 1;
+      first.dataset.geoQuery = '';
+      created.push(first);
+      startIdx = 1;
+      added++;
+    }
+  }
+  for(var j=startIdx; j<list.length; j++){
+    var k = list[j].replace(/\s+/g, ' ').toLowerCase();
+    if(existing[k]) continue;
+    existing[k] = 1;
+    pBox.insertAdjacentHTML('beforeend', placeSetRowHTML({place: list[j], start: tStart, end: tEnd}));
+    var all = pBox.querySelectorAll('.place-row');
+    created.push(all[all.length - 1]);
+    added++;
+  }
+  if(!added){ toast('추가할 새 장소가 없습니다'); return; }
+  relabelRows(pBox, 'place');
+  created.forEach(function(row){ bindPlaceRow(row); autoGeoRow(row, true); });
+  ta.value = '';
+  updateBulkCount();
+  box.hidden = true;
+  toast(added + '곳의 장소를 추가했습니다 · 위치를 자동으로 연결합니다');
+  var lastRow = created[created.length - 1];
+  if(lastRow && lastRow.scrollIntoView){ setTimeout(function(){ try{ lastRow.scrollIntoView({block:'nearest'}); }catch(e){} }, 60); }
 }
 function paintRowImage(row){
   var box = row.querySelector('.mset-img-prev');
@@ -3434,10 +3902,31 @@ function bindPlaceRow(row){
   });
   var addr = row.querySelector('.mset-address');
   if(addr) addr.addEventListener('input', function(){ row.dataset.autoAddr = '0'; });
-  var searchIn = row.querySelector('.mset-search');
-  if(searchIn) searchIn.addEventListener('keydown', function(ev){
-    if(ev.key === 'Enter'){ ev.preventDefault(); searchPlaceFromRow(row); }
-  });
+  var placeIn = row.querySelector('.mset-place');
+  if(placeIn){
+    placeIn.addEventListener('input', function(){
+      clearTimeout(row._geoTimer);
+      row._geoTimer = setTimeout(function(){
+        if(!row.isConnected) return;
+        var cur = (placeIn.value || '').trim();
+        if(cur === row.dataset.geoQuery) return;
+        autoGeoRow(row);
+      }, 650);
+    });
+    placeIn.addEventListener('blur', function(){
+      clearTimeout(row._geoTimer);
+      if(!row.isConnected) return;
+      var cur = (placeIn.value || '').trim();
+      if(cur !== row.dataset.geoQuery) autoGeoRow(row);
+    });
+    placeIn.addEventListener('keydown', function(ev){
+      if(ev.key === 'Enter'){
+        ev.preventDefault();
+        clearTimeout(row._geoTimer);
+        autoGeoRow(row, true);
+      }
+    });
+  }
   var details = row.querySelector('.mset-geo');
   if(details) details.addEventListener('toggle', function(){
     if(details.open){
@@ -3454,6 +3943,19 @@ function bindPlaceRow(row){
     }
   });
   if(details && details.open) initRowMiniMap(row);
+  /* 복원된 행: 저장 좌표가 있으면 상태 표시, 없으면 장소명으로 자동 위치 매칭 */
+  var la0 = coordNum(row.querySelector('.mset-lat').value);
+  var ln0 = coordNum(row.querySelector('.mset-lng').value);
+  var place0 = placeIn ? (placeIn.value || '').trim() : '';
+  if(la0 !== null && ln0 !== null){
+    row.dataset.geoQuery = place0;
+    var addr0 = (row.querySelector('.mset-address').value || '').trim();
+    setRowAutoStatus(row, 'ok', '📍 위치 연결됨: <b>' + esc(addr0 || place0 || '좌표 지정됨') + '</b>' +
+      '<span class="auto-meta">' + la0.toFixed(4) + ', ' + ln0.toFixed(4) + '</span>' +
+      '<button class="link-btn" type="button" data-act="place-tune">지도에서 미세 조정</button>');
+  } else if(place0){
+    autoGeoRow(row, true);
+  }
 }
 function bindAllPlaceRows(form){
   if(!form) return;
@@ -3462,26 +3964,58 @@ function bindAllPlaceRows(form){
 }
 
 /* ---------- 상세 화면: 미니 지도 · 장소별 매체 카드 ---------- */
+var drawerOpt = null;
 function destroyDrawerMap(){
   if(drawerMapObj){ try{ drawerMapObj.remove(); }catch(e){} drawerMapObj = null; }
 }
 function drawerMapPoints(r){
   var pts = [];
   placeSetsOf(r).forEach(function(s, idx){
-    if(hasCoords(s)) pts.push({idx: idx, lat: coordNum(s.lat), lng: coordNum(s.lng), place: String(s.place || '').trim(), address: s.address || ''});
+    var place = String(s.place || '').trim();
+    var la = coordNum(s.lat), ln = coordNum(s.lng);
+    var stored = hasCoords(s);
+    var auto = null;
+    if(!stored){
+      la = null; ln = null;
+      auto = geoLocalLookup(place);
+      if(auto){ la = auto.lat; ln = auto.lng; }
+    }
+    if(la !== null && ln !== null && Math.abs(la) <= 90 && Math.abs(ln) <= 180){
+      pts.push({idx: idx, lat: la, lng: ln, place: place,
+        address: s.address || (auto && auto.address) || '',
+        auto: (!stored && auto) ? auto.src : ''});
+    }
   });
   return pts;
 }
-function drawerMapHTML(r){
+function drawerOrderedPoints(r){
   var pts = drawerMapPoints(r);
+  if(drawerOpt && drawerOpt.code === r.code && drawerOpt.idxs && drawerOpt.idxs.length === pts.length){
+    var byIdx = {};
+    pts.forEach(function(p){ byIdx[p.idx] = p; });
+    var out = [];
+    drawerOpt.idxs.forEach(function(k){ if(byIdx[k]) out.push(byIdx[k]); });
+    if(out.length === pts.length) return out;
+  }
+  return pts;
+}
+function drawerMapHTML(r){
+  var pts = drawerOrderedPoints(r);
   if(!pts.length) return '';
-  var total = 0;
-  for(var i=1;i<pts.length;i++) total += distanceMeters(pts[i-1], pts[i]);
+  var total = routeDistanceMeters(pts);
+  var optimized = !!(drawerOpt && drawerOpt.code === r.code);
+  var tool = pts.length > 1
+    ? '<div class="drawer-map-tools">' +
+        '<button class="btn btn-sm ' + (optimized ? 'btn-ghost' : 'btn-primary') + '" type="button" data-act="drawer-optimize" data-id="' + esc(r.code) + '">⚡ 최단 동선 추천</button>' +
+        (optimized ? '<span class="drawer-opt-badge" id="drawerOptBadge">' + esc(optResultText(drawerOpt, pts.length)) + '</span>' : '') +
+      '</div>'
+    : '';
   return '<section class="dsection drawer-map-sec">' +
     '<div class="dsec-head"><h3 class="dsec-title"><span class="st">*</span>촬영 동선 미니 지도</h3><span class="dsec-hint">' +
       pts.length + '곳' + (pts.length > 1 ? ' · 총 직선거리 ' + esc(fmtDistance(total)) : '') + '</span></div>' +
     '<div class="drawer-minimap" id="drawerMiniMap" aria-label="촬영 장소 미니 지도"></div>' +
-    (pts.length > 1 ? '<p class="tt-note">번호 순서는 요청서 장소 순서입니다 · 구간 표시는 직선거리입니다.</p>' : '') +
+    tool +
+    (pts.length > 1 ? '<p class="tt-note">' + (optimized ? '번호 순서는 최단 동선 추천 순서입니다 · ' : '번호 순서는 요청서 장소 순서입니다 · ') + '구간 표시는 직선거리입니다.</p>' : '') +
   '</section>';
 }
 function initDrawerMap(r){
@@ -3489,8 +4023,15 @@ function initDrawerMap(r){
   if(!window.L || !r) return;
   var el = document.getElementById('drawerMiniMap');
   if(!el) return;
-  var pts = drawerMapPoints(r);
+  var pts = drawerOrderedPoints(r);
   if(!pts.length) return;
+  /* 저장 좌표가 없는 장소는 장소명으로 백그라운드 자동 조회 */
+  placeSetsOf(r).forEach(function(s){
+    var pl = String(s.place || '').trim();
+    if(!hasCoords(s) && pl && !geoLocalLookup(pl)){
+      geoLookupAsync(pl).then(function(res){ if(res && state.openId === r.code) refreshDrawerMap(); });
+    }
+  });
   try{
     var map = L.map(el, {center: [pts[0].lat, pts[0].lng], zoom: 13, scrollWheelZoom: false});
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -3521,6 +4062,26 @@ function initDrawerMap(r){
       }catch(e){}
     }, 80);
   }catch(e){}
+}
+function optimizeDrawerMap(code){
+  var r = getReq(code);
+  if(!r) return;
+  var pts = drawerMapPoints(r);
+  if(pts.length < 2){ toast('최단 동선을 계산할 장소가 2곳 이상 필요합니다'); return; }
+  var before = routeDistanceMeters(pts);
+  var ord = optimizeOrder(pts);
+  var after = routeDistanceMeters(ord.map(function(i){ return pts[i]; }));
+  drawerOpt = {code: code, idxs: ord.map(function(i){ return pts[i].idx; }),
+    before: Math.round(before), after: Math.round(after), saved: Math.max(0, Math.round(before - after)), at: Date.now()};
+  var sec = elDrawer.querySelector('.drawer-map-sec');
+  if(sec){
+    destroyDrawerMap();
+    sec.outerHTML = drawerMapHTML(r);
+    initDrawerMap(r);
+  } else {
+    renderDrawer();
+  }
+  toast('⚡ 최단 동선: ' + optResultText(drawerOpt, pts.length));
 }
 function placeMediaCardsHTML(r){
   var sets = placeSetsOf(r);
@@ -3824,6 +4385,7 @@ function renderDrawer(){
 function openDrawer(code){
   var r = getReq(code);
   if(!r) return;
+  drawerOpt = null;
   state.openId = code;
   state.openAt = Date.now();
   elDrawer.innerHTML = drawerHTML(r);
@@ -3840,6 +4402,7 @@ function openDrawer(code){
 
 function closeDrawer(){
   state.openId = null;
+  drawerOpt = null;
   destroyDrawerMap();
   elDrawer.classList.remove('open');
   elDrawer.setAttribute('aria-hidden','true');
@@ -3977,7 +4540,7 @@ function placeLocSummary(row){
   var dot = row.querySelector('.geo-dot');
   if(dot) dot.className = 'geo-dot' + (ok ? ' on' : '');
   var hint = row.querySelector('.geo-hint');
-  if(hint) hint.textContent = ok ? ('지정됨 · ' + la.toFixed(4) + ', ' + ln.toFixed(4)) : '펼쳐서 지도를 눌러 위치 지정';
+  if(hint) hint.textContent = ok ? ('지정됨 · ' + la.toFixed(4) + ', ' + ln.toFixed(4)) : '필요할 때만 열어 직접 조정';
 }
 function placeSetRowHTML(s){
   s = s || {};
@@ -3990,16 +4553,12 @@ function placeSetRowHTML(s){
     '<div class="mset-head"><span class="mset-name">장소 · 기간</span>'+
       '<span class="mset-geo-tag'+(hasLoc?' on':'')+'">'+(hasLoc?'위치 지정됨':'위치 미지정')+'</span>'+
       '<button class="link-btn mset-del" type="button" data-act="mset-del" hidden>삭제</button></div>'+
-    '<input type="text" class="mset-place" placeholder="예) 서울 성수 · 디지털 사이니지" aria-label="캠페인 장소 · 매체명" value="'+esc(s.place||'')+'">'+
+    '<input type="text" class="mset-place" placeholder="장소명 (예: 서울 성수 · 디지털 사이니지)" aria-label="캠페인 장소 · 매체명" autocomplete="off" value="'+esc(s.place||'')+'">'+
     '<div class="mset-loc">'+
-      '<div class="mset-search-row">'+
-        '<input type="text" class="mset-search" placeholder="위치 검색 (예: 성수역, 용산역, 홍대입구역)" aria-label="장소 위치 검색" autocomplete="off">'+
-        '<button class="btn btn-sm btn-ghost mset-search-btn" type="button" data-act="place-search">검색</button>'+
-      '</div>'+
-      '<div class="mset-search-results" hidden></div>'+
-      '<input type="text" class="mset-address" placeholder="주소 · 위치 설명 (검색 결과 또는 지도 클릭으로 채워짐)" aria-label="주소 · 위치 설명" value="'+esc(s.address||'')+'">'+
+      '<div class="mset-auto" aria-live="polite"></div>'+
+      '<input type="text" class="mset-address" placeholder="주소 · 위치 설명 (장소명을 입력하면 자동으로 채워집니다)" aria-label="주소 · 위치 설명" value="'+esc(s.address||'')+'">'+
       '<details class="mset-geo"'+(hasLoc?' open':'')+'>'+
-        '<summary><span class="geo-dot'+(hasLoc?' on':'')+'"></span>지도에서 위치 지정 <span class="geo-hint">'+(hasLoc?'지정됨 · '+la.toFixed(4)+', '+ln.toFixed(4):'펼쳐서 지도를 눌러 위치 지정')+'</span></summary>'+
+        '<summary><span class="geo-dot'+(hasLoc?' on':'')+'"></span>지도에서 미세 조정 <span class="geo-hint">'+(hasLoc?'지정됨 · '+la.toFixed(4)+', '+ln.toFixed(4):'필요할 때만 열어 직접 조정')+'</span></summary>'+
         '<div class="mset-map" data-row-map></div>'+
         '<div class="mset-map-tools"><span>지도를 눌러 핀을 놓거나 핀을 드래그하세요</span><button class="link-btn" type="button" data-act="place-clear">좌표 지우기</button></div>'+
       '</details>'+
@@ -4120,9 +4679,19 @@ function requestFormHTML(v, editing){
         '<p class="err" data-err="advertiser" hidden>광고주명을 입력해 주세요.</p>'+
       '</div>'+
       '<div class="frow">'+
-        '<span class="flabel">캠페인 장소 · 기간 <em>*</em> <span class="flabel-note">장소가 여러 곳이면 세트를 추가</span></span>'+
+        '<span class="flabel">캠페인 장소 · 기간 <em>*</em> <span class="flabel-note">장소명만 입력하면 위치를 자동으로 찾습니다 · 여러 곳이면 추가</span></span>'+
         '<div id="placeSets">'+setRows+'</div>'+
-        '<button class="btn btn-sm btn-ghost add-row" type="button" data-act="place-add">＋ 장소·기간 추가</button>'+
+        '<div class="place-add-row">'+
+          '<button class="btn btn-sm add-row add-main" type="button" data-act="place-add">＋ 장소 추가</button>'+
+          '<button class="btn btn-sm btn-ghost add-row" type="button" data-act="place-bulk-open">＋ 여러 장소 한 번에 추가</button>'+
+        '</div>'+
+        '<div class="bulk-box" id="placeBulkBox" hidden>'+
+          '<div class="bulk-head"><b>여러 장소 한 번에 추가</b><span>줄바꿈이나 쉼표(,)로 구분해 붙여넣으세요 · 첫 번째 장소의 기간을 그대로 복사합니다</span></div>'+
+          '<textarea id="placeBulkText" rows="4" placeholder="예)&#10;여의도 IFC몰&#10;용산 CGV&#10;롯데시네마 월드타워점" aria-label="여러 장소 입력"></textarea>'+
+          '<div class="bulk-actions"><span class="bulk-count" id="placeBulkCount">0곳</span>'+
+            '<button class="btn btn-sm btn-ghost" type="button" data-act="place-bulk-cancel">닫기</button>'+
+            '<button class="btn btn-sm btn-primary" type="button" data-act="place-bulk-apply">장소에 추가</button></div>'+
+        '</div>'+
         '<p class="err" data-err="campaign" hidden>장소·기간의 시작일과 종료일을 확인해 주세요.</p>'+
       '</div>'+
       '<div class="frow">'+
@@ -4338,6 +4907,22 @@ function submitRequest(form, edit){
   var partEl = form.querySelector('input[name="part"]:checked');
   var part = partEl ? partEl.value : '';
   var advertiser = (form.querySelector('#fAdvertiser').value || '').trim();
+  /* 장소명은 입력됐는데 좌표가 비어 있으면 제출 직전에 내장 사전/캐시로 한 번 더 자동 매칭한다. */
+  var preRows = form.querySelectorAll('#placeSets .place-row');
+  for(var pr=0; pr<preRows.length; pr++){
+    var prow = preRows[pr];
+    var pla = coordNum(prow.querySelector('.mset-lat').value), pln = coordNum(prow.querySelector('.mset-lng').value);
+    var pnm = (prow.querySelector('.mset-place').value || '').trim();
+    if(pla === null && pln === null && pnm){
+      var phit = geoLocalLookup(pnm);
+      if(phit){
+        var paddr = prow.querySelector('.mset-address');
+        if(paddr && (!(paddr.value || '').trim() || prow.dataset.autoAddr === '1')){ paddr.value = phit.address || phit.name || ''; prow.dataset.autoAddr = '1'; }
+        applyRowCoords(prow, phit.lat, phit.lng, false);
+        prow.dataset.geoAuto = '1';
+      }
+    }
+  }
   var sets = readPlaceSets(form);
   var works = selectedWorks(form);
   var details = selectedDetails(form);
@@ -5121,6 +5706,21 @@ document.addEventListener('click', function(ev){
     if(pIns.length) pIns[pIns.length-1].focus();
     return;
   }
+  if(act === 'place-bulk-open'){
+    var bBox = document.getElementById('placeBulkBox');
+    var bTa = document.getElementById('placeBulkText');
+    if(bBox){
+      bBox.hidden = !bBox.hidden;
+      if(!bBox.hidden){ updateBulkCount(); if(bTa) setTimeout(function(){ try{ bTa.focus(); }catch(e){} }, 40); }
+    }
+    return;
+  }
+  if(act === 'place-bulk-cancel'){
+    var bBox2 = document.getElementById('placeBulkBox');
+    if(bBox2) bBox2.hidden = true;
+    return;
+  }
+  if(act === 'place-bulk-apply'){ applyBulkPlaces(); return; }
   if(act === 'wish-add'){
     var wBox = document.getElementById('wishRows');
     if(!wBox) return;
@@ -5185,8 +5785,7 @@ document.addEventListener('click', function(ev){
     openImage(actEl.getAttribute('data-id'), (idxRaw != null && idxRaw !== '') ? parseInt(idxRaw, 10) : null);
     return;
   }
-  if(act === 'place-search'){ var pRow = actEl.closest('.place-row'); if(pRow) searchPlaceFromRow(pRow); return; }
-  if(act === 'place-result'){ var pRow2 = actEl.closest('.place-row'); if(pRow2) applyPlaceResult(pRow2, parseInt(actEl.getAttribute('data-idx'), 10) || 0); return; }
+  if(act === 'place-tune'){ var pRowT = actEl.closest('.place-row'); if(pRowT) tuneRowMap(pRowT); return; }
   if(act === 'place-clear'){ var pRow3 = actEl.closest('.place-row'); if(pRow3) clearRowCoords(pRow3); return; }
   if(act === 'mset-img-clear'){
     var pRow4 = actEl.closest('.place-row');
@@ -5207,6 +5806,8 @@ document.addEventListener('click', function(ev){
   if(act === 'map-toggle'){ toggleWaypoint(actEl.getAttribute('data-key')); return; }
   if(act === 'map-reset'){ resetMapRoute(); return; }
   if(act === 'map-copy'){ copyMapRoute(); return; }
+  if(act === 'map-optimize'){ optimizeMapRoute(); return; }
+  if(act === 'drawer-optimize'){ optimizeDrawerMap(actEl.getAttribute('data-id')); return; }
   if(act === 'img-clear'){
     state.formImage = ''; state.formImageName = '';
     var url = document.getElementById('fImgUrl'); if(url) url.value = '';
@@ -5266,6 +5867,9 @@ document.addEventListener('keydown', function(ev){
   }
 });
 
+document.addEventListener('input', function(ev){
+  if(ev.target && ev.target.id === 'placeBulkText') updateBulkCount();
+});
 elModalBody.addEventListener('input', clearErrs);
 elModalBody.addEventListener('change', clearErrs);
 
@@ -5769,10 +6373,23 @@ window.__bpco = {
     toggle: toggleWaypoint,
     reset: resetMapRoute,
     copy: copyMapRoute,
+    optimize: optimizeMapRoute,
+    optimizeOrder: optimizeOrder,
+    optimizeDrawer: optimizeDrawerMap,
     filters: MAP_FILTERS,
     waypoints: mapWaypoints
   },
+  geo: {
+    dictLookup: geoDictLookup,
+    localLookup: geoLocalLookup,
+    cleanQuery: geoCleanQuery,
+    lookupAsync: geoLookupAsync,
+    cacheKey: GEO_CACHE_KEY,
+    dictCount: function(){ return GEO_DICT.length; },
+    resetCache: function(){ GEO_MEM = {}; GEO_FAIL = {}; }
+  },
   minimaps: function(){ return formMiniMaps.length; },
+  bulk: { parse: parseBulkPlaces, apply: applyBulkPlaces },
   push: {
     state: pushState,
     settings: openNotifSettings,
