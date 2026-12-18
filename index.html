@@ -1097,6 +1097,8 @@ body[data-view="cal"] .cal-panel{position:static}
 .map-legend .lg-line{width:22px;height:0;border-top:2px solid var(--blue);display:inline-block}
 .map-legend .lg-gray{width:10px;height:10px;border-radius:50%;background:#9AA0A8;display:inline-block}
 .map-total{margin-left:auto;font-weight:800;color:var(--ink)}
+.map-route-note{font-size:10px;color:#8A5A00;background:#FFF8E8;border-top:1px solid #FFE0A3;padding:5px 14px;line-height:1.45}
+.map-route-note[hidden]{display:none}
 
 .map-side{min-width:0;display:flex;flex-direction:column;max-height:641px;overflow-y:auto;background:#fff;overscroll-behavior:contain}
 .route-head{
@@ -1459,10 +1461,11 @@ body[data-view="cal"] .cal-panel{position:static}
         <div class="map-canvas" id="mapCanvas" aria-label="촬영 동선 지도"></div>
         <div class="map-legend">
           <span><i class="lg-pin">1</i> 방문 순서</span>
-          <span><i class="lg-line"></i> 이동 동선(직선)</span>
+          <span><i class="lg-line"></i> 도로 경로 · 예상 이동 시간</span>
           <span><i class="lg-gray"></i> 동선 제외</span>
           <span class="map-total num" id="mapTotal"></span>
         </div>
+        <div class="map-route-note" id="mapRouteNote" hidden></div>
       </div>
       <aside class="map-side" aria-label="동선 목록과 상세">
         <div id="mapDetail"></div>
@@ -2853,6 +2856,19 @@ var formMiniMaps = [];
 var lastReverseAt = 0;
 var drawerMapObj = null;
 
+/* 실제 도로 경로(OSRM 공개 API) · 캐시 · 안전 폴백 */
+var OSRM_BASE = 'https://router.project-osrm.org';
+var OSRM_TIMEOUT_MS = 5000;
+var OSRM_CACHE_KEY = 'bpco.osrm.cache.v1';
+var OSRM_CACHE_TTL = 7 * 24 * 60 * 60 * 1000;
+var OSRM_CACHE_MAX = 80;
+var OSRM_MAX_PTS = 25;
+var osrmMemCache = null;
+var osrmInflight = {};
+var mapRoadState = {sig:'', status:'none', data:null};
+var drawerRoadState = {code:'', sig:'', status:'none', data:null};
+var mapOptToken = 0, drawerOptToken = 0;
+
 function loadMapRoutes(){
   try{
     var raw = localStorage.getItem(MAP_STORAGE_KEY);
@@ -3004,16 +3020,196 @@ function routeDistanceMeters(pts){
   for(var i=1;i<pts.length;i++){ if(pts[i-1] && pts[i]) t += distanceMeters(pts[i-1], pts[i]); }
   return t;
 }
-/* 최단 동선(TSP) — Nearest Neighbor 로 출발점별 경로를 만들고 2-opt 로 개선해 가장 짧은 순서를 고른다. */
-function optimizeOrder(pts){
+/* ---------- 실제 도로 기준 거리·시간 표기 ---------- */
+function fmtRoadDist(m){
+  if(m == null || !isFinite(m)) return '';
+  if(m < 1000) return Math.round(m) + 'm';
+  var km = m / 1000;
+  if(km >= 100) return Math.round(km) + 'km';
+  return km.toFixed(1) + 'km';
+}
+function fmtDur(sec){
+  if(sec == null || !isFinite(sec)) return '';
+  var min = Math.round(sec / 60);
+  if(min < 1) return '1분 미만';
+  if(min >= 60){
+    var h = Math.floor(min / 60), mm = min % 60;
+    return h + '시간' + (mm ? ' ' + mm + '분' : '');
+  }
+  return min + '분';
+}
+function fmtLegLabel(leg){
+  if(!leg || !isFinite(leg.distance)) return '';
+  return fmtRoadDist(leg.distance) + ' · ' + fmtDur(leg.duration);
+}
+/* ---------- OSRM 캐시(bpco.osrm.cache.v1): 좌표쌍+순서 키 ---------- */
+function osrmCoordKey(pts){
+  return (pts || []).map(function(p){ return Number(p.lat).toFixed(5) + ',' + Number(p.lng).toFixed(5); }).join(';');
+}
+function osrmCacheLoad(){
+  if(osrmMemCache) return osrmMemCache;
+  try{
+    var raw = localStorage.getItem(OSRM_CACHE_KEY);
+    var o = raw ? JSON.parse(raw) : null;
+    osrmMemCache = (o && typeof o === 'object' && o.items && typeof o.items === 'object') ? o : {v:1, items:{}};
+  }catch(e){ osrmMemCache = {v:1, items:{}}; }
+  return osrmMemCache;
+}
+function osrmCacheGet(key){
+  var c = osrmCacheLoad();
+  var it = c.items[key];
+  if(!it) return null;
+  if(Date.now() - (it.at || 0) > OSRM_CACHE_TTL){ delete c.items[key]; return null; }
+  return it.data || null;
+}
+function osrmCacheSet(key, data){
+  var c = osrmCacheLoad();
+  c.items[key] = {at: Date.now(), data: data};
+  var keys = Object.keys(c.items);
+  if(keys.length > OSRM_CACHE_MAX){
+    keys.sort(function(a, b){ return (c.items[a].at || 0) - (c.items[b].at || 0); });
+    keys.slice(0, keys.length - OSRM_CACHE_MAX).forEach(function(k){ delete c.items[k]; });
+  }
+  try{ localStorage.setItem(OSRM_CACHE_KEY, JSON.stringify(c)); }
+  catch(e){
+    /* 저장 공간이 부족하면 오래된 절반을 비우고 한 번 더 시도 */
+    try{
+      var ks = Object.keys(c.items).sort(function(a, b){ return (c.items[a].at || 0) - (c.items[b].at || 0); });
+      ks.slice(0, Math.ceil(ks.length / 2)).forEach(function(k){ delete c.items[k]; });
+      localStorage.setItem(OSRM_CACHE_KEY, JSON.stringify(c));
+    }catch(e2){}
+  }
+}
+function osrmCacheClear(){
+  osrmMemCache = {v:1, items:{}};
+  try{ localStorage.removeItem(OSRM_CACHE_KEY); }catch(e){}
+}
+function fetchWithTimeout(url, ms){
+  if(typeof fetch !== 'function') return Promise.reject(new Error('no fetch'));
+  if(typeof AbortController === 'undefined') return fetch(url);
+  var ctrl = new AbortController();
+  var timer = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, ms || OSRM_TIMEOUT_MS);
+  return fetch(url, {signal: ctrl.signal}).then(function(r){ clearTimeout(timer); return r; }, function(e){ clearTimeout(timer); throw e; });
+}
+/* OSRM route — 실제 도로를 따라가는 좌표열과 구간별 거리/시간. 25곳이 넘으면 25개 창을 겹쳐 호출 후 이어 붙인다. */
+function osrmGetRoute(pts){
+  if(!pts || pts.length < 2) return Promise.resolve(null);
+  var key = 'r|' + osrmCoordKey(pts);
+  var cached = osrmCacheGet(key);
+  if(cached) return Promise.resolve(cached);
+  if(osrmInflight[key]) return osrmInflight[key];
+  var work;
+  if(pts.length > OSRM_MAX_PTS){
+    var parts = [], start = 0;
+    while(start < pts.length - 1){
+      parts.push(pts.slice(start, Math.min(start + OSRM_MAX_PTS, pts.length)));
+      start += OSRM_MAX_PTS - 1;
+    }
+    work = parts.reduce(function(chain, part){
+      return chain.then(function(acc){
+        return osrmGetRoute(part).then(function(rt){
+          if(!rt) return null;
+          if(!acc) return {coords: rt.coords.slice(), legs: (rt.legs || []).slice(), distance: rt.distance, duration: rt.duration};
+          return {
+            coords: acc.coords.concat(rt.coords.slice(1)),
+            legs: acc.legs.concat(rt.legs || []),
+            distance: acc.distance + rt.distance,
+            duration: acc.duration + rt.duration
+          };
+        });
+      });
+    }, Promise.resolve(null)).then(function(rt){
+      if(rt) osrmCacheSet(key, rt);
+      return rt;
+    });
+  } else {
+    var url = OSRM_BASE + '/route/v1/driving/' + pts.map(function(p){ return Number(p.lng) + ',' + Number(p.lat); }).join(';') +
+      '?overview=full&geometries=geojson&steps=false';
+    work = fetchWithTimeout(url, OSRM_TIMEOUT_MS).then(function(r){
+      if(!r || !r.ok) throw new Error('osrm route http ' + (r && r.status));
+      return r.json();
+    }).then(function(d){
+      if(!d || d.code !== 'Ok' || !d.routes || !d.routes.length) throw new Error('osrm route ' + (d && d.code));
+      var rt = d.routes[0];
+      var gc = rt.geometry && rt.geometry.coordinates;
+      if(!gc || gc.length < 2) throw new Error('osrm route geometry');
+      var out = {
+        coords: gc.map(function(c){ return [Number(c[1]), Number(c[0])]; }),
+        legs: (rt.legs || []).map(function(l){ return {distance: Number(l.distance), duration: Number(l.duration)}; }),
+        distance: Number(rt.distance), duration: Number(rt.duration)
+      };
+      osrmCacheSet(key, out);
+      return out;
+    }).catch(function(){ return null; });
+  }
+  osrmInflight[key] = work;
+  work.then(function(){ if(osrmInflight[key] === work) delete osrmInflight[key]; });
+  return work;
+}
+/* OSRM table — 2~25곳의 실제 도로 이동 시간(초)·거리(m) 행렬.
+   캐시 키는 좌표 집합(정렬) 기준으로 두고, 요청한 순서(행/열)에 맞춰 되돌려 준다 → 순서만 바도 재조회 없음. */
+function osrmTablePermute(mat, posOfOrig, n){
+  if(!mat) return null;
+  var out = [];
+  for(var i=0;i<n;i++){
+    out.push([]);
+    for(var j=0;j<n;j++) out[i].push(mat[posOfOrig[i]][posOfOrig[j]]);
+  }
+  return out;
+}
+function osrmGetTable(pts){
   var n = pts ? pts.length : 0;
+  if(n < 2 || n > OSRM_MAX_PTS) return Promise.resolve(null);
+  var items = pts.map(function(p, i){ return {k: Number(p.lat).toFixed(5) + ',' + Number(p.lng).toFixed(5), lat: Number(p.lat), lng: Number(p.lng), orig: i}; });
+  items.sort(function(a, b){ return a.k < b.k ? -1 : (a.k > b.k ? 1 : 0); });
+  var posOfOrig = new Array(n);
+  for(var a=0;a<n;a++) posOfOrig[items[a].orig] = a;
+  var key = 't|' + items.map(function(it){ return it.k; }).join(';');
+  var perm = function(res){
+    if(!res) return null;
+    return {durations: osrmTablePermute(res.durations, posOfOrig, n), distances: osrmTablePermute(res.distances, posOfOrig, n)};
+  };
+  var cached = osrmCacheGet(key);
+  if(cached) return Promise.resolve(perm(cached));
+  if(osrmInflight[key]) return osrmInflight[key].then(perm);
+  var url = OSRM_BASE + '/table/v1/driving/' + items.map(function(it){ return it.lng + ',' + it.lat; }).join(';') +
+    '?annotations=duration,distance';
+  var work = fetchWithTimeout(url, OSRM_TIMEOUT_MS).then(function(r){
+    if(!r || !r.ok) throw new Error('osrm table http ' + (r && r.status));
+    return r.json();
+  }).then(function(d){
+    if(!d || d.code !== 'Ok' || !Array.isArray(d.durations) || d.durations.length !== n) throw new Error('osrm table ' + (d && d.code));
+    var durs = [], dists = [], ok = true;
+    for(var i=0;i<n;i++){
+      if(!Array.isArray(d.durations[i]) || d.durations[i].length !== n){ ok = false; break; }
+      durs.push(d.durations[i].map(function(v){ if(v == null || !isFinite(v)){ ok = false; return Infinity; } return Number(v); }));
+      var rowD = (d.distances && d.distances[i]) || [];
+      dists.push([]);
+      for(var j=0;j<n;j++){
+        var dv = rowD[j];
+        if(dv == null || !isFinite(dv)) ok = false;
+        dists[i].push((dv == null || !isFinite(dv)) ? Infinity : Number(dv));
+      }
+    }
+    if(!ok) throw new Error('osrm table incomplete');
+    var out = {durations: durs, distances: dists};
+    osrmCacheSet(key, out);
+    return out;
+  }).catch(function(){ return null; });
+  osrmInflight[key] = work;
+  work.then(function(){ if(osrmInflight[key] === work) delete osrmInflight[key]; });
+  return work.then(perm);
+}
+/* 최단 동선(TSP) — Nearest Neighbor 로 출발점별 경로를 만들고 2-opt 로 개선해 가장 짧은 순서를 고른다.
+   costAt(i,j) 자리에 직선거리(haversine) 또는 OSRM 도로 이동 시간 행렬을 넣는다. */
+function optimizeOrderWithCost(n, costAt){
   var identity = [];
   for(var k=0;k<n;k++) identity.push(k);
   if(n <= 2) return identity;
   var d = [];
   for(var i=0;i<n;i++){
     d.push([]);
-    for(var j=0;j<n;j++){ d[i][j] = (i === j) ? 0 : distanceMeters(pts[i], pts[j]); }
+    for(var j=0;j<n;j++){ d[i][j] = (i === j) ? 0 : costAt(i, j); }
   }
   function nn(start){
     var used = new Array(n), p = [start], cur = start;
@@ -3058,30 +3254,206 @@ function optimizeOrder(pts){
   }
   return bestP || identity;
 }
+function optimizeOrder(pts){
+  var n = pts ? pts.length : 0;
+  return optimizeOrderWithCost(n, function(i, j){ return distanceMeters(pts[i], pts[j]); });
+}
+function optimizeOrderByMatrix(matrix){
+  var n = matrix ? matrix.length : 0;
+  return optimizeOrderWithCost(n, function(i, j){ return matrix[i][j]; });
+}
 function optResultText(opt, count){
   if(!opt) return '';
-  if(opt.saved > 30){
-    return '총 ' + fmtKm(opt.before) + ' → ' + fmtKm(opt.after) + ' (' + fmtKm(opt.saved) + ' 단축' + (count ? ' · ' + count + '곳' : '') + ')';
+  if(opt.mode === 'road'){
+    var base = '약 ' + fmtDur(opt.afterSec) + ' (' + fmtRoadDist(opt.afterDist) + ')';
+    var savedTxt = (opt.savedSec >= 30) ? (' · ' + fmtDur(opt.savedSec) + ' 단축') : '';
+    return base + (count ? ' · ' + count + '곳' : '') + (savedTxt || ' · 이미 최단에 가까운 동선');
   }
-  return '이미 최단에 가까운 동선입니다 · 총 ' + fmtKm(opt.after) + (count ? ' · ' + count + '곳' : '');
+  if(opt.saved > 30){
+    return '직선 기준 총 ' + fmtKm(opt.before) + ' → ' + fmtKm(opt.after) + ' (' + fmtKm(opt.saved) + ' 단축' + (count ? ' · ' + count + '곳' : '') + ')';
+  }
+  return '직선 기준 이미 최단에 가까운 동선입니다 · 총 ' + fmtKm(opt.after) + (count ? ' · ' + count + '곳' : '');
 }
-/* 지도 탭: 현재 동선을 최단 순서로 재배열해 저장하고 단축 거리 배지를 보여 준다. */
+function optIsSaved(opt){
+  if(!opt) return false;
+  if(opt.mode === 'road') return opt.savedSec >= 30;
+  return opt.saved > 30;
+}
+function optHeadline(opt){
+  return (opt && opt.mode === 'road') ? '⚡ 도로 기준 최단 동선' : '⚡ 최단 동선 추천 순서';
+}
+/* ---------- 도로 경로 상태(지도 탭 · 상세 미니 지도) ---------- */
+function mapRouteSig(route){
+  return (route || []).map(function(w){ return w.key + '@' + Number(w.lat).toFixed(5) + ',' + Number(w.lng).toFixed(5); }).join('|');
+}
+function syncMapRoadState(route){
+  if(!route || route.length < 2){ mapRoadState = {sig:'', status:'none', data:null}; return mapRoadState; }
+  var sig = mapRouteSig(route);
+  if(mapRoadState.sig === sig && mapRoadState.status !== 'none') return mapRoadState;
+  var cached = osrmCacheGet('r|' + osrmCoordKey(route));
+  if(cached){ mapRoadState = {sig: sig, status:'ok', data: cached}; return mapRoadState; }
+  mapRoadState = {sig: sig, status:'loading', data:null};
+  return mapRoadState;
+}
+function ensureMapRoadLoad(route, sig){
+  if(mapRoadState.sig !== sig || mapRoadState.status !== 'loading') return;
+  if(mapRoadState.fetching === sig) return;
+  mapRoadState.fetching = sig;
+  var pts = route.map(function(w){ return {lat: w.lat, lng: w.lng}; });
+  osrmGetRoute(pts).then(function(data){
+    if(mapRoadState.sig !== sig) return;
+    mapRoadState = {sig: sig, status: data ? 'ok' : 'fail', data: data || null};
+    if(state.view === 'map'){ renderMapPanel(); }
+  });
+}
+function drawerRouteSig(r, pts){
+  return (r ? r.code : '') + '|' + (pts || []).map(function(p){ return p.idx + '@' + Number(p.lat).toFixed(5) + ',' + Number(p.lng).toFixed(5); }).join(';');
+}
+function syncDrawerRoadState(r, pts){
+  if(!pts || pts.length < 2){ drawerRoadState = {code: r ? r.code : '', sig:'', status:'none', data:null}; return drawerRoadState; }
+  var sig = drawerRouteSig(r, pts);
+  if(drawerRoadState.sig === sig && drawerRoadState.status !== 'none') return drawerRoadState;
+  var cached = osrmCacheGet('r|' + osrmCoordKey(pts));
+  if(cached){ drawerRoadState = {code: r.code, sig: sig, status:'ok', data: cached}; return drawerRoadState; }
+  drawerRoadState = {code: r.code, sig: sig, status:'loading', data:null};
+  return drawerRoadState;
+}
+function ensureDrawerRoadLoad(r, pts, sig){
+  if(drawerRoadState.sig !== sig || drawerRoadState.status !== 'loading') return;
+  if(drawerRoadState.fetching === sig) return;
+  drawerRoadState.fetching = sig;
+  osrmGetRoute(pts.map(function(p){ return {lat: p.lat, lng: p.lng}; })).then(function(data){
+    if(drawerRoadState.sig !== sig) return;
+    drawerRoadState = {code: r.code, sig: sig, status: data ? 'ok' : 'fail', data: data || null};
+    if(state.openId === r.code) refreshDrawerMap();
+  });
+}
+/* 도로 경로 좌표열에서 각 구간 라벨을 놓을 중간 지점 찾기 */
+function roadLegMidpoints(road, route){
+  var out = [];
+  var coords = (road && road.coords) || [];
+  var legs = (road && road.legs) || [];
+  var n = legs.length;
+  if(!n || coords.length < 2) return out;
+  var idxs = null;
+  if(route && route.length === n + 1){
+    var seq = [0], from = 0, ok = true;
+    for(var k=1;k<route.length;k++){
+      var t = route[k], found = -1;
+      for(var j=from;j<coords.length;j++){
+        if(Math.abs(coords[j][0] - t.lat) < 1e-5 && Math.abs(coords[j][1] - t.lng) < 1e-5){ found = j; break; }
+      }
+      if(found < 0){ ok = false; break; }
+      seq.push(found); from = found;
+    }
+    if(ok && seq[seq.length-1] === coords.length - 1) idxs = seq;
+  }
+  if(idxs){
+    for(var i=0;i<n;i++) out.push(coords[Math.floor((idxs[i] + idxs[i+1]) / 2)]);
+    return out;
+  }
+  /* 좌표 매칭 실패 시: 구간 거리 누적 비율로 위치 추정 */
+  var cum = [0];
+  for(var c=1;c<coords.length;c++){
+    cum.push(cum[c-1] + distanceMeters({lat: coords[c-1][0], lng: coords[c-1][1]}, {lat: coords[c][0], lng: coords[c][1]}));
+  }
+  var totalGeo = cum[cum.length-1] || 1;
+  var totalLeg = 0;
+  legs.forEach(function(l){ totalLeg += Math.max(0, Number(l.distance) || 0); });
+  if(totalLeg <= 0) totalLeg = totalGeo;
+  var accBefore = 0;
+  for(var li=0; li<n; li++){
+    var legD = Math.max(0, Number(legs[li].distance) || 0);
+    var target = (accBefore + legD / 2) / totalLeg * totalGeo;
+    accBefore += legD;
+    var p = 0;
+    while(p < cum.length - 1 && cum[p] < target) p++;
+    out.push(coords[p]);
+  }
+  return out;
+}
+/* 동선 그리기 공통: 도로 경로(실선+구간 km·분 라벨) 또는 직선(계산 중/실패 점선) */
+function addRouteLayers(group, route, roadState, style){
+  style = style || {};
+  var casingW = style.casingW || 8, lineW = style.lineW || 4;
+  var straight = route.map(function(w){ return [w.lat, w.lng]; });
+  if(roadState && roadState.status === 'ok' && roadState.data && roadState.data.coords && roadState.data.coords.length >= 2){
+    var rd = roadState.data;
+    L.polyline(rd.coords, {color:'#ffffff', weight:casingW, opacity:.95, lineCap:'round', lineJoin:'round', smoothFactor: 0}).addTo(group);
+    L.polyline(rd.coords, {color:'#254EDB', weight:lineW, opacity:.9, lineCap:'round', lineJoin:'round', smoothFactor: 0}).addTo(group);
+    var mids = roadLegMidpoints(rd, route);
+    var legs = rd.legs || [];
+    for(var i=0;i<legs.length;i++){
+      var leg = legs[i], pos = mids[i];
+      if(!pos || !leg) continue;
+      L.marker(pos, {
+        icon: L.divIcon({className:'seg-label', html:'<span>' + esc(fmtLegLabel(leg)) + '</span>', iconSize:[0,0], iconAnchor:[0,0]}),
+        interactive: false, keyboard: false
+      }).addTo(group);
+    }
+    return;
+  }
+  var pending = roadState && roadState.status === 'loading';
+  var failed = roadState && roadState.status === 'fail';
+  var lineOpts = {color:'#254EDB', weight: lineW, opacity: pending ? .5 : .88, lineCap:'round', lineJoin:'round'};
+  if(failed) lineOpts.dashArray = '7 7';
+  if(!pending){
+    L.polyline(straight, {color:'#ffffff', weight:casingW, opacity:.95, lineCap:'round', lineJoin:'round'}).addTo(group);
+  }
+  L.polyline(straight, lineOpts).addTo(group);
+  if(!pending){
+    for(var k=1;k<straight.length;k++){
+      var mid = [(straight[k-1][0] + straight[k][0]) / 2, (straight[k-1][1] + straight[k][1]) / 2];
+      var dist = distanceMeters({lat: straight[k-1][0], lng: straight[k-1][1]}, {lat: straight[k][0], lng: straight[k][1]});
+      L.marker(mid, {
+        icon: L.divIcon({className:'seg-label', html:'<span>' + esc(fmtDistance(dist)) + '</span>', iconSize:[0,0], iconAnchor:[0,0]}),
+        interactive: false, keyboard: false
+      }).addTo(group);
+    }
+  }
+}
+/* 지도 탭: 실제 도로 이동 시간(OSRM Table) 행렬로 최단 순서를 계산해 저장하고 도로 기준 배지를 보여 준다.
+   Table API 실패 시에만 직선거리 기준으로 폴백한다. */
 function optimizeMapRoute(){
   var data = mapRouteData();
   var route = data.route;
   if(route.length < 2){ toast('최단 동선을 계산할 장소가 2곳 이상 필요합니다'); return; }
-  var before = routeDistanceMeters(route);
-  var ord = optimizeOrder(route);
-  var after = routeDistanceMeters(ord.map(function(i){ return route[i]; }));
-  var st = ensureStoredOrder(data.all);
-  var optKeys = ord.map(function(i){ return route[i].key; });
-  var rest = (st.order || []).filter(function(k){ return optKeys.indexOf(k) < 0; });
-  st.order = optKeys.concat(rest);
-  st.opt = {before: Math.round(before), after: Math.round(after), saved: Math.max(0, Math.round(before - after)), at: Date.now()};
-  saveMapRoutes();
-  mapLastSig = '';
-  renderMapPanel();
-  toast('⚡ 최단 동선: ' + optResultText(st.opt, route.length));
+  var token = ++mapOptToken;
+  var routeKeys = route.map(function(w){ return w.key; }).join('|');
+  osrmGetTable(route).then(function(tbl){
+    if(token !== mapOptToken) return;
+    var curData = mapRouteData();
+    var cur = curData.route;
+    if(cur.map(function(w){ return w.key; }).join('|') !== routeKeys) return;  /* 그 사이 순서가 바뀌면 중단 */
+    var ord, opt;
+    if(tbl){
+      ord = optimizeOrderByMatrix(tbl.durations);
+      var n = cur.length, beforeSec = 0, beforeDist = 0, afterSec = 0, afterDist = 0;
+      for(var i=1;i<n;i++){ beforeSec += tbl.durations[i-1][i]; beforeDist += tbl.distances[i-1][i]; }
+      for(var k=1;k<ord.length;k++){
+        var a = ord[k-1], b = ord[k];
+        afterSec += tbl.durations[a][b]; afterDist += tbl.distances[a][b];
+      }
+      opt = {mode:'road', beforeSec: Math.round(beforeSec), afterSec: Math.round(afterSec),
+             savedSec: Math.max(0, Math.round(beforeSec - afterSec)),
+             beforeDist: Math.round(beforeDist), afterDist: Math.round(afterDist),
+             savedDist: Math.max(0, Math.round(beforeDist - afterDist)), at: Date.now()};
+    } else {
+      ord = optimizeOrder(cur);
+      var before = routeDistanceMeters(cur);
+      var after = routeDistanceMeters(ord.map(function(i){ return cur[i]; }));
+      opt = {mode:'straight', before: Math.round(before), after: Math.round(after), saved: Math.max(0, Math.round(before - after)), at: Date.now()};
+    }
+    var st = ensureStoredOrder(curData.all);
+    var optKeys = ord.map(function(i){ return cur[i].key; });
+    var rest = (st.order || []).filter(function(k){ return optKeys.indexOf(k) < 0; });
+    st.order = optKeys.concat(rest);
+    st.opt = opt;
+    saveMapRoutes();
+    mapLastSig = '';
+    renderMapPanel();
+    toast(optHeadline(opt) + ' · ' + optResultText(opt, cur.length));
+  });
 }
 function cleanPlaceName(s){
   return String(s || '').split(',').map(function(x){ return x.trim(); }).filter(function(x){
@@ -3450,14 +3822,34 @@ function renderMapPanel(){
   for(var i=1;i<data.route.length;i++) total += distanceMeters(data.route[i-1], data.route[i]);
   var cntEl = document.getElementById('mapCount');
   if(cntEl) cntEl.textContent = data.route.length + '곳';
+  var ro = syncMapRoadState(data.route);
+  var roadSub = '', roadTotal = '', roadNote = '';
+  if(data.route.length > 1){
+    if(ro.status === 'ok' && ro.data){
+      roadTotal = '총 도로 ' + fmtRoadDist(ro.data.distance) + ' · 약 ' + fmtDur(ro.data.duration);
+      roadSub = roadTotal;
+    } else if(ro.status === 'fail'){
+      roadTotal = '직선 임시 ' + fmtDistance(total);
+      roadSub = roadTotal;
+      roadNote = '도로 경로를 불러오지 못해 직선으로 표시';
+    } else {
+      roadSub = '도로 경로 계산 중…';
+      roadTotal = roadSub;
+    }
+  }
   var sub = document.getElementById('routeSub');
   if(sub) sub.textContent = data.route.length
-    ? (data.route.length + '곳' + (data.route.length > 1 ? ' · 총 직선거리 ' + fmtDistance(total) : ''))
+    ? (data.route.length + '곳' + (roadSub ? ' · ' + roadSub : ''))
     : '표시할 장소 없음';
   var totalEl = document.getElementById('mapTotal');
   if(totalEl) totalEl.textContent = data.route.length > 1
-    ? ('총 직선거리 ' + fmtDistance(total) + ' · ' + data.route.length + '곳')
+    ? (roadTotal + ' · ' + data.route.length + '곳')
     : (data.route.length ? '1곳' : '');
+  var noteEl = document.getElementById('mapRouteNote');
+  if(noteEl){
+    if(roadNote){ noteEl.textContent = roadNote; noteEl.hidden = false; }
+    else { noteEl.textContent = ''; noteEl.hidden = true; }
+  }
   var list = document.getElementById('mapRouteList');
   if(list){
     if(!data.located.length){
@@ -3470,8 +3862,8 @@ function renderMapPanel(){
   if(badge){
     var st = mapRouteState();
     if(st.opt && data.route.length > 1){
-      badge.className = 'map-opt-badge show' + (st.opt.saved > 30 ? ' is-saved' : '');
-      badge.innerHTML = '<b>⚡ 최단 동선 추천 순서</b><span>' + esc(optResultText(st.opt, data.route.length)) + '</span>';
+      badge.className = 'map-opt-badge show' + (optIsSaved(st.opt) ? ' is-saved' : '');
+      badge.innerHTML = '<b>' + esc(optHeadline(st.opt)) + '</b><span>' + esc(optResultText(st.opt, data.route.length)) + '</span>';
     } else {
       badge.className = 'map-opt-badge';
       badge.innerHTML = '';
@@ -3530,20 +3922,12 @@ function renderMapCanvas(data){
   mapPinIndex = {};
   var geoParts = [mapFilterKey()];
   data.located.forEach(function(w){ geoParts.push(w.key + '@' + w.lat + ',' + w.lng); });
-  /* 동선 연결선 + 구간별 직선거리 */
+  /* 동선 연결선: 실제 도로 경로(OSRM) + 구간별 도로 거리·예상 시간, 실패 시에만 점선 직선 */
   var route = data.route;
-  var latlngs = route.map(function(w){ return [w.lat, w.lng]; });
-  if(latlngs.length >= 2){
-    L.polyline(latlngs, {color:'#ffffff', weight:8, opacity:.95, lineCap:'round'}).addTo(mapLineGroup);
-    L.polyline(latlngs, {color:'#254EDB', weight:4, opacity:.9, lineCap:'round'}).addTo(mapLineGroup);
-    for(var i=1;i<latlngs.length;i++){
-      var a = route[i-1], b = route[i];
-      var mid = [(a.lat + b.lat)/2, (a.lng + b.lng)/2];
-      L.marker(mid, {
-        icon: L.divIcon({className:'seg-label', html:'<span>' + fmtDistance(distanceMeters(a, b)) + '</span>', iconSize:[0,0], iconAnchor:[0,0]}),
-        interactive: false, keyboard: false
-      }).addTo(mapLineGroup);
-    }
+  if(route.length >= 2){
+    var ro = syncMapRoadState(route);
+    addRouteLayers(mapLineGroup, route, ro, {casingW: 8, lineW: 4});
+    if(ro.status === 'loading') ensureMapRoadLoad(route, ro.sig);
   }
   /* 번호 핀 (제외된 장소는 회색 핀) */
   data.located.forEach(function(w){
@@ -3565,10 +3949,10 @@ function renderMapCanvas(data){
       map.invalidateSize();
       if(needFit){
         if(data.located.length === 1){
-          map.setView([data.located[0].lat, data.located[0].lng], 15);
+          map.setView([data.located[0].lat, data.located[0].lng], 15, {animate: false});
         } else if(data.located.length > 1){
           var bounds = L.latLngBounds(data.located.map(function(w){ return [w.lat, w.lng]; }));
-          map.fitBounds(bounds, {padding: [42, 42], maxZoom: 15});
+          map.fitBounds(bounds, {padding: [42, 42], maxZoom: 15, animate: false});
         }
       }
     }catch(e){}
@@ -3623,16 +4007,30 @@ function resetMapRoute(){
 function copyMapRoute(){
   var data = mapRouteData();
   if(!data.route.length){ toast('복사할 동선이 없습니다'); return; }
-  var f = mapFilterDef(state.map.status);
-  var lines = ['[BPCO 촬영 동선] ' + f.label + (state.map.date ? ' · ' + fmtDot(state.map.date) : ' · 전체 날짜')];
-  data.route.forEach(function(w, i){
-    lines.push((i + 1) + '. ' + (w.place || '장소명 미입력') +
-      (w.s.address ? ' (' + w.s.address + ')' : '') +
-      ' — ' + w.r.part + ' ' + w.r.advertiser + ' · ' + statusLabel(w.r));
-  });
-  copyText(lines.join('\n')).then(function(ok){
-    toast(ok ? ('동선 목록을 복사했습니다 (' + data.route.length + '곳)') : '클립보드에 복사하지 못했습니다');
-  });
+  var route = data.route;
+  if(route.length < 2){ writeCopy(null); return; }
+  var ro = syncMapRoadState(route);
+  if(ro.status === 'ok' && ro.data){ writeCopy(ro.data); return; }
+  if(ro.status === 'fail'){ writeCopy(null); return; }
+  /* 아직 도로 경로를 불러오는 중이면 도착 후 복사 */
+  osrmGetRoute(route.map(function(w){ return {lat: w.lat, lng: w.lng}; })).then(function(rd){ writeCopy(rd); });
+  function writeCopy(road){
+    if(road && (!road.legs || road.legs.length !== route.length - 1)) road = null;
+    var f = mapFilterDef(state.map.status);
+    var head = '[BPCO 촬영 동선] ' + f.label + (state.map.date ? ' · ' + fmtDot(state.map.date) : ' · 전체 날짜');
+    if(road) head += ' · 총 도로 ' + fmtRoadDist(road.distance) + ' · 약 ' + fmtDur(road.duration);
+    var lines = [head];
+    route.forEach(function(w, i){
+      var legTxt = '';
+      if(road && i > 0 && road.legs[i-1]) legTxt = ' [이동 ' + fmtLegLabel(road.legs[i-1]) + ']';
+      lines.push((i + 1) + '. ' + (w.place || '장소명 미입력') +
+        (w.s.address ? ' (' + w.s.address + ')' : '') + legTxt +
+        ' — ' + w.r.part + ' ' + w.r.advertiser + ' · ' + statusLabel(w.r));
+    });
+    copyText(lines.join('\n')).then(function(ok){
+      toast(ok ? ('동선 목록을 복사했습니다 (' + route.length + '곳' + (road ? ' · 도로 거리·시간 포함' : '') + ')') : '클립보드에 복사하지 못했습니다');
+    });
+  }
 }
 
 /* ---------- 등록/수정 폼: 장소명 자동 위치 매칭 · 미세 조정 미니 지도 · 편성표 ---------- */
@@ -3966,7 +4364,7 @@ function bindAllPlaceRows(form){
 /* ---------- 상세 화면: 미니 지도 · 장소별 매체 카드 ---------- */
 var drawerOpt = null;
 function destroyDrawerMap(){
-  if(drawerMapObj){ try{ drawerMapObj.remove(); }catch(e){} drawerMapObj = null; }
+  if(drawerMapObj){ try{ drawerMapObj.stop(); }catch(e){} try{ drawerMapObj.remove(); }catch(e){} drawerMapObj = null; }
 }
 function drawerMapPoints(r){
   var pts = [];
@@ -4002,20 +4400,31 @@ function drawerOrderedPoints(r){
 function drawerMapHTML(r){
   var pts = drawerOrderedPoints(r);
   if(!pts.length) return '';
-  var total = routeDistanceMeters(pts);
   var optimized = !!(drawerOpt && drawerOpt.code === r.code);
+  var ro = syncDrawerRoadState(r, pts);
+  var hint = pts.length + '곳';
+  var roadNoteHtml = '';
+  if(pts.length > 1){
+    if(ro.status === 'ok' && ro.data) hint += ' · 총 도로 ' + fmtRoadDist(ro.data.distance) + ' · 약 ' + fmtDur(ro.data.duration);
+    else if(ro.status === 'fail'){
+      hint += ' · 직선 임시 ' + fmtDistance(routeDistanceMeters(pts));
+      roadNoteHtml = '<p class="tt-note drawer-road-note">도로 경로를 불러오지 못해 직선으로 표시</p>';
+    } else hint += ' · 도로 경로 계산 중…';
+  }
   var tool = pts.length > 1
     ? '<div class="drawer-map-tools">' +
         '<button class="btn btn-sm ' + (optimized ? 'btn-ghost' : 'btn-primary') + '" type="button" data-act="drawer-optimize" data-id="' + esc(r.code) + '">⚡ 최단 동선 추천</button>' +
         (optimized ? '<span class="drawer-opt-badge" id="drawerOptBadge">' + esc(optResultText(drawerOpt, pts.length)) + '</span>' : '') +
       '</div>'
     : '';
+  var orderNote = (optimized ? '번호 순서는 ' + ((drawerOpt && drawerOpt.mode === 'road') ? '도로 기준 ' : '') + '최단 동선 추천 순서입니다 · ' : '번호 순서는 요청서 장소 순서입니다 · ') +
+    (ro.status === 'fail' ? '구간 표시는 직선 임시 거리입니다.' : '구간 표시는 도로 경로 · 예상 이동 시간입니다.');
   return '<section class="dsection drawer-map-sec">' +
     '<div class="dsec-head"><h3 class="dsec-title"><span class="st">*</span>촬영 동선 미니 지도</h3><span class="dsec-hint">' +
-      pts.length + '곳' + (pts.length > 1 ? ' · 총 직선거리 ' + esc(fmtDistance(total)) : '') + '</span></div>' +
+      esc(hint) + '</span></div>' +
     '<div class="drawer-minimap" id="drawerMiniMap" aria-label="촬영 장소 미니 지도"></div>' +
     tool +
-    (pts.length > 1 ? '<p class="tt-note">' + (optimized ? '번호 순서는 최단 동선 추천 순서입니다 · ' : '번호 순서는 요청서 장소 순서입니다 · ') + '구간 표시는 직선거리입니다.</p>' : '') +
+    (pts.length > 1 ? '<p class="tt-note">' + esc(orderNote) + '</p>' + roadNoteHtml : '') +
   '</section>';
 }
 function initDrawerMap(r){
@@ -4039,15 +4448,9 @@ function initDrawerMap(r){
     }).addTo(map);
     var latlngs = pts.map(function(p){ return [p.lat, p.lng]; });
     if(latlngs.length >= 2){
-      L.polyline(latlngs, {color:'#ffffff', weight:7, opacity:.95}).addTo(map);
-      L.polyline(latlngs, {color:'#254EDB', weight:3.5, opacity:.9}).addTo(map);
-      for(var i=1;i<pts.length;i++){
-        var mid = [(pts[i-1].lat + pts[i].lat)/2, (pts[i-1].lng + pts[i].lng)/2];
-        L.marker(mid, {
-          icon: L.divIcon({className:'seg-label', html:'<span>' + fmtDistance(distanceMeters(pts[i-1], pts[i])) + '</span>', iconSize:[0,0], iconAnchor:[0,0]}),
-          interactive: false, keyboard: false
-        }).addTo(map);
-      }
+      var ro = syncDrawerRoadState(r, pts);
+      addRouteLayers(map, pts, ro, {casingW: 7, lineW: 3.5});
+      if(ro.status === 'loading') ensureDrawerRoadLoad(r, pts, ro.sig);
     }
     pts.forEach(function(p, i){
       var m = L.marker([p.lat, p.lng], {icon: pinIcon(String(i + 1), {}), title: p.place || ('장소 ' + (i + 1))}).addTo(map);
@@ -4057,31 +4460,52 @@ function initDrawerMap(r){
     setTimeout(function(){
       try{
         map.invalidateSize();
-        if(pts.length === 1) map.setView([pts[0].lat, pts[0].lng], 15);
-        else map.fitBounds(L.latLngBounds(latlngs), {padding: [34, 34], maxZoom: 15});
+        if(pts.length === 1) map.setView([pts[0].lat, pts[0].lng], 15, {animate: false});
+        else map.fitBounds(L.latLngBounds(latlngs), {padding: [34, 34], maxZoom: 15, animate: false});
       }catch(e){}
     }, 80);
   }catch(e){}
 }
+/* 상세 미니 지도 ⚡ 최단 동선 추천: OSRM Table 도로 이동 시간 행렬 기준(NN+2-opt), 실패 시 직선거리 폴백 */
 function optimizeDrawerMap(code){
   var r = getReq(code);
   if(!r) return;
   var pts = drawerMapPoints(r);
   if(pts.length < 2){ toast('최단 동선을 계산할 장소가 2곳 이상 필요합니다'); return; }
-  var before = routeDistanceMeters(pts);
-  var ord = optimizeOrder(pts);
-  var after = routeDistanceMeters(ord.map(function(i){ return pts[i]; }));
-  drawerOpt = {code: code, idxs: ord.map(function(i){ return pts[i].idx; }),
-    before: Math.round(before), after: Math.round(after), saved: Math.max(0, Math.round(before - after)), at: Date.now()};
-  var sec = elDrawer.querySelector('.drawer-map-sec');
-  if(sec){
-    destroyDrawerMap();
-    sec.outerHTML = drawerMapHTML(r);
-    initDrawerMap(r);
-  } else {
-    renderDrawer();
-  }
-  toast('⚡ 최단 동선: ' + optResultText(drawerOpt, pts.length));
+  var token = ++drawerOptToken;
+  osrmGetTable(pts).then(function(tbl){
+    if(token !== drawerOptToken) return;
+    if(state.openId !== code) return;
+    var ord, opt;
+    if(tbl){
+      ord = optimizeOrderByMatrix(tbl.durations);
+      var n = pts.length, beforeSec = 0, beforeDist = 0, afterSec = 0, afterDist = 0;
+      for(var i=1;i<n;i++){ beforeSec += tbl.durations[i-1][i]; beforeDist += tbl.distances[i-1][i]; }
+      for(var k=1;k<ord.length;k++){
+        var a = ord[k-1], b = ord[k];
+        afterSec += tbl.durations[a][b]; afterDist += tbl.distances[a][b];
+      }
+      opt = {code: code, idxs: ord.map(function(i){ return pts[i].idx; }), mode: 'road',
+        beforeSec: Math.round(beforeSec), afterSec: Math.round(afterSec), savedSec: Math.max(0, Math.round(beforeSec - afterSec)),
+        beforeDist: Math.round(beforeDist), afterDist: Math.round(afterDist), savedDist: Math.max(0, Math.round(beforeDist - afterDist)), at: Date.now()};
+    } else {
+      ord = optimizeOrder(pts);
+      var before = routeDistanceMeters(pts);
+      var after = routeDistanceMeters(ord.map(function(i){ return pts[i]; }));
+      opt = {code: code, idxs: ord.map(function(i){ return pts[i].idx; }), mode: 'straight',
+        before: Math.round(before), after: Math.round(after), saved: Math.max(0, Math.round(before - after)), at: Date.now()};
+    }
+    drawerOpt = opt;
+    var sec = elDrawer.querySelector('.drawer-map-sec');
+    if(sec){
+      destroyDrawerMap();
+      sec.outerHTML = drawerMapHTML(r);
+      initDrawerMap(r);
+    } else {
+      renderDrawer();
+    }
+    toast(optHeadline(opt) + ' · ' + optResultText(opt, pts.length));
+  });
 }
 function placeMediaCardsHTML(r){
   var sets = placeSetsOf(r);
@@ -6377,7 +6801,18 @@ window.__bpco = {
     optimizeOrder: optimizeOrder,
     optimizeDrawer: optimizeDrawerMap,
     filters: MAP_FILTERS,
-    waypoints: mapWaypoints
+    waypoints: mapWaypoints,
+    road: function(){ return mapRoadState; },
+    drawerRoad: function(){ return drawerRoadState; },
+    optText: optResultText,
+    osrm: {
+      cacheKey: OSRM_CACHE_KEY,
+      timeoutMs: OSRM_TIMEOUT_MS,
+      route: osrmGetRoute,
+      table: osrmGetTable,
+      cacheGet: osrmCacheGet,
+      cacheClear: osrmCacheClear
+    }
   },
   geo: {
     dictLookup: geoDictLookup,
